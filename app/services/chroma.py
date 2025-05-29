@@ -12,7 +12,7 @@ class ChromaService:
             ))
         self.coll = self.client.get_or_create_collection(config.CHROMA_COLLECTION_NAME)
 
-    def upsert(self, ids, embeddings, metadatas=None):
+    def upsert(self, ids, embeddings, metadatas):
          self.coll.add(ids=ids, embeddings=embeddings, metadatas=metadatas)
 
     def query(self, embedding, n=5):

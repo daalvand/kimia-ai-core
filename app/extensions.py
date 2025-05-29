@@ -15,9 +15,9 @@ def register_response_handlers(app: Flask):
     @app.errorhandler(Exception)
     def handle_exception(err):
         if isinstance(err, APIError):
-            return err.to_response()
+            return err.to_response(), err.status_code
         if isinstance(err, HTTPException):
-            return error_response(message=err.description, http_status_code=err.code)
+            return error_response(message=err.description), err.code
 
         logging.exception(
             "Unhandled Exception: %s\nRequest: %s %s\nHeaders: %s\nBody: %s",

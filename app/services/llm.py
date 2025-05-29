@@ -25,7 +25,7 @@ class LLMClient:
                 model=self.model_name,
                 temperature=0.3
             )
-        return ChatOpenAI(model=self.model_name, temperature=0)
+        return ChatOpenAI(model="gpt-4", temperature=0)
 
 class LLMService:
     def __init__(self, config: Config):

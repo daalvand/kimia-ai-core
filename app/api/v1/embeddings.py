@@ -19,7 +19,8 @@ def upsert(args):
     texts = args["texts"]
     embs = llm_service.embed(texts)
     ids = [f"id_{i}" for i in range(len(texts))]
-    chroma_service.upsert(ids, embs)
+    metadatas = [{"source": "api"} for _ in ids]
+    chroma_service.upsert(ids, embs, metadatas)
     return success_response(data={"ids": ids, "embeddings": embs})
 
 
