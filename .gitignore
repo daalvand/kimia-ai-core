@@ -1,0 +1,16 @@
+venv/
+.env
+*.pyc
+__pycache__/
+*.sqlite
+chroma-storage/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+*.egg-info/
+dist/
+build/
+instance/
+.idea/
+.vscode/
