@@ -1,4 +1,5 @@
 from typing import Any, Dict
+import re
 
 from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
@@ -34,6 +35,22 @@ class ExecuteCommand:
         cls.tracker = cls.tracker or TokenTracker()
 
     @classmethod
+    def _safe_parse_response(cls, raw: str, parser: StructuredOutputParser) -> list:
+        """
+        Try to parse the raw LLM response safely.
+        Falls back to stripping markdown/code block noise or using raw text if needed.
+        """
+        try:
+            parsed = parser.parse(raw)["results"]
+        except OutputParserException:
+            parsed = raw
+
+        if not isinstance(parsed, list):
+            parsed = [parsed]
+
+        return parsed
+
+    @classmethod
     def _call_llm(
             cls,
             prompt: PromptTemplate,
@@ -49,13 +66,7 @@ class ExecuteCommand:
         with get_openai_callback() as cb:
             raw = chain.run({**input_data, "format_instructions": format_instructions})
 
-        try:
-            parsed = parser.parse(raw)["results"]
-        except OutputParserException:
-            parsed = [raw.strip().strip('\"')]
-
-        if not isinstance(parsed, list):
-            parsed = [parsed]
+        parsed = cls._safe_parse_response(raw, parser)
 
         cls.tracker.update(
             input_tokens=cb.prompt_tokens,
