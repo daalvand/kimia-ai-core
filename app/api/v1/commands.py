@@ -3,7 +3,7 @@ from app.dtos.commands import (
     CommandResponseSchema, WritingRequestSchema, EditLengthRequestSchema,
     AdjustToneRequestSchema, ReshapeRequestSchema, PointOfViewRequestSchema,
     VocabLevelRequestSchema, FixGrammarRequestSchema, SummarizeRequestSchema,
-    HashtagsRequestSchema, EmojisRequestSchema, CTARequestSchema, AddonsRequestSchema,
+    HashtagsRequestSchema, EmojisRequestSchema, CtaRequestSchema, AddonsRequestSchema,
     HookRequestSchema, TranslateRequestSchema, UserCommandRequestSchema
 )
 from app.services.execute_command import ExecuteCommand
@@ -89,7 +89,7 @@ def create_emojis(args):
 
 
 @bp.route('/create_cta', methods=["POST"])
-@bp.arguments(CTARequestSchema, location="json")
+@bp.arguments(CtaRequestSchema, location="json")
 @bp.response(200, CommandResponseSchema)
 def create_cta(args):
     return _handle_request(args, ExecuteCommand.cta)

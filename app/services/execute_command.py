@@ -1,4 +1,3 @@
-import logging
 from typing import Any, Dict
 
 from langchain.prompts import PromptTemplate
@@ -80,9 +79,9 @@ class ExecuteCommand:
 
     @classmethod
     def adjust_tone(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        tpl = Prompts.get_prompt("adjust_tone")[input_data["type"]]
+        tpl = Prompts.get_prompt("adjust_tone")
         schema = ResponseSchema(name="results", description="List of texts")
-        prompt = cls._build_prompt(tpl, ["text", "refine", "format_instructions"])
+        prompt = cls._build_prompt(tpl, ["text", "type", "refine", "format_instructions"])
         return cls._call_llm(prompt, input_data, schema)
 
     @classmethod
@@ -157,9 +156,9 @@ class ExecuteCommand:
 
     @classmethod
     def translate(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        tpl = Prompts.get_prompt("translate")[input_data["target_language"]]
+        tpl = Prompts.get_prompt("translate")
         schema = ResponseSchema(name="results", description="Translated text")
-        prompt = cls._build_prompt(tpl, ["text", "refine", "format_instructions"])
+        prompt = cls._build_prompt(tpl, ["text", "target_language", "refine", "format_instructions"])
         return cls._call_llm(prompt, input_data, schema)
 
     @classmethod

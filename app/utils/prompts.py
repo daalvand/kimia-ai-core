@@ -23,16 +23,10 @@ prompt_templates = {
         ),
     },
 
-    "adjust_tone": {
-        "formal": (
-            "Change the tone of the following text to formal: {text}\n"
-            "{format_instructions}"
-        ),
-        "informal": (
-            "Change the tone of the following text to informal: {text}\n"
-            "{format_instructions}"
-        ),
-    },
+    "adjust_tone": (
+        "Change the tone of the following text to {type}: {text}\n"
+        "{format_instructions}"
+    ),
 
     "reshape": {
         "list": (
@@ -93,20 +87,10 @@ prompt_templates = {
         "{format_instructions}"
     ),
 
-    "translate": {
-        "french": (
-            "Translate the following text into French: {text}\n"
-            "{format_instructions}"
-        ),
-        "spanish": (
-            "Translate the following text into Spanish: {text}\n"
-            "{format_instructions}"
-        ),
-        "german": (
-            "Translate the following text into German: {text}\n"
-            "{format_instructions}"
-        ),
-    },
+    "translate": (
+        "Translate the following text into {target_language}: {text}\n"
+        "{format_instructions}"
+    ),
 
     "cta": {
         "boost_engagement": (
