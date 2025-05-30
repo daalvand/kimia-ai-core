@@ -1,6 +1,6 @@
 from enum import Enum
 from marshmallow import Schema, fields
-from marshmallow.validate import OneOf, Range
+from marshmallow.validate import OneOf, Range, Length
 from app.dtos.common import PostConfigSchema, Language
 
 
@@ -83,8 +83,7 @@ class BaseCommandSchema(Schema):
     post_config = fields.Nested(PostConfigSchema, required=True, description='Additional post configuration')
 
 class NumberedCommandSchema(BaseCommandSchema):
-    number = fields.Int(missing=1, validate=Range(min=1, max=20),
-                        description='Number of results (min 1, max 20)', example=3)
+    number = fields.Int(missing=1, validate=Range(min=1), description='Number of results (min 1)', example=3)
 
 # --- Specific request schemas ---
 class WritingRequestSchema(NumberedCommandSchema):
@@ -92,8 +91,7 @@ class WritingRequestSchema(NumberedCommandSchema):
                       description='Type of writing command', example=WritingType.REWRITE.value)
 
 class EditLengthRequestSchema(NumberedCommandSchema):
-    type = fields.Str(required=True, validate=OneOf([e.value for e in EditLengthType]),
-                      description='Type of length edit', example=EditLengthType.MAKE_SHORTER.value)
+    type = fields.Str(required=True, validate=OneOf([e.value for e in EditLengthType]), description='Type of length edit', example=EditLengthType.MAKE_LONGER.value)
 
 class AdjustToneRequestSchema(NumberedCommandSchema):
     type = fields.Str(required=True, validate=OneOf([e.value for e in ToneType]),
@@ -138,10 +136,16 @@ class HookRequestSchema(NumberedCommandSchema):
 
 class TranslateRequestSchema(BaseCommandSchema):
     target_language = fields.Str(required=True, validate=OneOf([e.value for e in Language]),
-                                 description='Target language for translation', example=Language.FRENCH.value)
+                                 description='Target language for translation', example=Language.ENGLISH.value)
 
 class UserCommandRequestSchema(NumberedCommandSchema):
-    command = fields.Str(required=True, description='Custom command to execute', example='extract key takeaways')
+    command = fields.Str(
+        required=True,
+        validate=Length(min=10),
+        description='Custom command to execute (minimum 10 characters)',
+        example='extract key takeaways'
+    )
+
 
 # --- Response schema ---
 class CommandResponseSchema(Schema):

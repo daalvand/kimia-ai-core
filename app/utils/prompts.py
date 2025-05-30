@@ -247,6 +247,11 @@ prompt_templates = {
             "Add an inspirational element as a hook for the following text: {text}\n"
             "{format_instructions}"
         ),
+        "user_defined": (
+            "Apply the following instruction: '{user_command}' to this text: {text}\n"
+            "Generate up to {number} variations.\n"
+            "{format_instructions}"
+        ),
     },
 }
 

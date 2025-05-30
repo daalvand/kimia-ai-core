@@ -4,6 +4,7 @@ from langchain.prompts import PromptTemplate
 from langchain.chains import LLMChain
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
 from langchain_community.callbacks import get_openai_callback
+from langchain_core.exceptions import OutputParserException
 
 from config import Config
 from app.services.llm import LLMClient
@@ -48,7 +49,10 @@ class ExecuteCommand:
         with get_openai_callback() as cb:
             raw = chain.run({**input_data, "format_instructions": format_instructions})
 
-        parsed = parser.parse(raw)["results"]
+        try:
+            parsed = parser.parse(raw)["results"]
+        except OutputParserException:
+            parsed = [raw.strip().strip('\"')]
 
         if not isinstance(parsed, list):
             parsed = [parsed]
@@ -165,5 +169,5 @@ class ExecuteCommand:
     def user_defined_command(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
         tpl = Prompts.get_prompt("user_defined")
         schema = ResponseSchema(name="results", description="Custom command results")
-        prompt = cls._build_prompt(tpl, ["text", "user_command", "format_instructions"])
+        prompt = cls._build_prompt(tpl, ["text", "number", "command", "format_instructions"])
         return cls._call_llm(prompt, input_data, schema)

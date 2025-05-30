@@ -68,5 +68,5 @@ class FlagsSchema(Schema):
 class PostConfigSchema(Schema):
     length = fields.Str(required=True, validate=OneOf([e.value for e in PostLength]), description='The length of the post content', example='medium')
     flags = fields.Nested(FlagsSchema, required=True, description='Flags indicating specific post characteristics')
-    language = fields.Str(required=True, validate=OneOf([e.value for e in Language]), description='The language of the post', example=Language.FRENCH.value)
+    language = fields.Str(required=True, validate=OneOf([e.value for e in Language]), description='The language of the post', example=Language.ENGLISH.value)
     platform = fields.Str(required=True, validate=OneOf([e.value for e in Platform]), description='The platform on which the post is made', example='twitter')

@@ -7,7 +7,6 @@ from app.dtos.commands import (
     HookRequestSchema, TranslateRequestSchema, UserCommandRequestSchema
 )
 from app.services.execute_command import ExecuteCommand
-from app.exceptions.errors import BadRequestError
 
 bp = Blueprint("commands", __name__, url_prefix="/v1/commands")
 
@@ -120,8 +119,6 @@ def translate(args):
 @bp.arguments(UserCommandRequestSchema, location="json")
 @bp.response(200, CommandResponseSchema)
 def user_defined_command(args):
-    if not args.get('command'):
-        raise BadRequestError("Command cannot be empty.")
     return _handle_request(args, ExecuteCommand.user_defined_command)
 
 
