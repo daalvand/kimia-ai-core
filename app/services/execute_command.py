@@ -4,6 +4,7 @@ from langchain.chains import LLMChain
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
 from langchain_community.callbacks import get_openai_callback
 from langchain_core.exceptions import OutputParserException
+from langchain_core.messages import BaseMessage
 
 from app.dtos.common import SuccessResponse
 from app.utils.command_prompts import Prompts
@@ -71,13 +72,13 @@ class ExecuteCommand:
         )
 
     @classmethod
-    def _safe_parse_response(cls, raw: str, parser: StructuredOutputParser) -> list:
+    def _safe_parse_response(cls, raw: BaseMessage, parser: StructuredOutputParser) -> list:
         """
         Try to parse the raw LLM response safely.
         Falls back to stripping markdown/code block noise or using raw text if needed.
         """
         try:
-            parsed = parser.parse(raw)["output"]
+            parsed = parser.parse(raw.text())["output"]
         except OutputParserException:
             parsed = raw
 
@@ -98,10 +99,10 @@ class ExecuteCommand:
         input_type = input_data.get("type") if cmd_cfg["needs_type"] else None
         prompt = cls._build_prompt(key, input_type)
 
-        chain = LLMChain(llm=llm_service.get_llm(), prompt=prompt)
+        chain = prompt | llm_service.get_llm()
 
         with get_openai_callback() as cb:
-            raw = chain.run({**input_data, "format_instructions": format_instructions})
+            raw = chain.invoke({**input_data, "format_instructions": format_instructions})
 
         parsed = cls._safe_parse_response(raw, parser)
 
