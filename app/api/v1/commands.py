@@ -18,12 +18,12 @@ from app.dtos.commands import (
     TranslateRequestSchema,
     UserCommandRequestSchema,
 )
-from app.middleware.auth import apply_auth_to_bp
+from app.middleware.auth import blueprint_auth_required
 from app.services.execute_command import ExecuteCommand
 
 bp = Blueprint("commands", __name__, url_prefix="/v1/commands")
 
-apply_auth_to_bp(bp)
+blueprint_auth_required(bp)
 
 def _handle_request(input_data, command_func):
     post = input_data.pop("post_config", {})
