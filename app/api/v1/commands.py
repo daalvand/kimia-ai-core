@@ -25,6 +25,7 @@ bp = Blueprint("commands", __name__, url_prefix="/v1/commands")
 
 blueprint_auth_required(bp)
 
+
 def _handle_request(input_data, command_func):
     post = input_data.pop("post_config", {})
     flags = post.get("flags", {})

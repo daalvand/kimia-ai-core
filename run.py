@@ -5,6 +5,7 @@ from app.web.home import init_home
 from config import Config
 from app.extensions import api, register_response_handlers, register_auth_to_swagger
 
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
