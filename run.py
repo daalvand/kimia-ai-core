@@ -12,10 +12,10 @@ def create_app():
     app.config.from_object(Config)
     api.init_app(app)
     init_home(app)
-    init_commands(api)
     register_auth_to_swagger()
     register_response_handlers(app)
     init_embeddings(api)
+    init_commands(api)
 
     return app
 

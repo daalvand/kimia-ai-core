@@ -34,3 +34,4 @@ def register_auth_to_swagger():
     api.spec.components.security_scheme(
         "ApiKeyAuth", {"type": "apiKey", "in": "header", "name": "X-API-KEY"}
     )
+    api.spec.options["security"] = [{"ApiKeyAuth": []}]
