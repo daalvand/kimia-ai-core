@@ -1,6 +1,7 @@
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from config import Config
 
+
 class LLMClient:
     _instance = None
 
@@ -23,9 +24,10 @@ class LLMClient:
                 api_key=self.openrouter_api_key,
                 base_url=self.openrouter_endpoint,
                 model=self.model_name,
-                temperature=0.3
+                temperature=0.3,
             )
         return ChatOpenAI(model="gpt-4", temperature=0)
+
 
 class LLMService:
     def __init__(self, config: Config):

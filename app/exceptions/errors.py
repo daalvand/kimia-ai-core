@@ -20,7 +20,6 @@ class APIError(Exception):
             message=self.message,
             errors=self.errors,
             code=self.code,
-            http_status_code=self.status_code
         )
 
 

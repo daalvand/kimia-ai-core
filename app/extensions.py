@@ -25,10 +25,12 @@ def register_response_handlers(app: Flask):
             request.method,
             request.path,
             dict(request.headers),
-            request.get_data(as_text=True)
+            request.get_data(as_text=True),
         )
-        return error_response(message='An unexpected error occurred.'), 500
+        return error_response(message="An unexpected error occurred."), 500
 
 
 def register_auth_to_swagger():
-    api.spec.components.security_scheme("ApiKeyAuth", {"type": "apiKey", "in": "header", "name": "X-API-KEY"})
+    api.spec.components.security_scheme(
+        "ApiKeyAuth", {"type": "apiKey", "in": "header", "name": "X-API-KEY"}
+    )

@@ -1,5 +1,6 @@
 from typing import Dict
 
+
 class TokenTracker:
     """Tracks token usage and costs across multiple LLM operations"""
 
@@ -18,7 +19,13 @@ class TokenTracker:
         self.total_tokens: int = 0
         self.total_cost: float = 0.0
 
-    def update(self, input_tokens: int, output_tokens: int, total_tokens: int, total_cost: float) -> None:
+    def update(
+        self,
+        input_tokens: int,
+        output_tokens: int,
+        total_tokens: int,
+        total_cost: float,
+    ) -> None:
         """
         Update tracking metrics with new usage data
 

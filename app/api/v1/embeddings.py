@@ -34,7 +34,7 @@ def query(args):
     payload = {
         "ids": res["ids"][0],
         "distances": res["distances"][0],
-        "metadatas": res["metadatas"][0]
+        "metadatas": res["metadatas"][0],
     }
 
     return success_response(data=payload)

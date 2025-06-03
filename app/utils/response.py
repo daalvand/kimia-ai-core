@@ -1,6 +1,3 @@
-from http import HTTPStatus
-
-
 def success_response(data, meta=None):
     return {"meta": meta or {}, "data": data}
 
