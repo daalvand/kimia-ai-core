@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import TypeVar, Generic, Dict
 from marshmallow import Schema, fields
-from marshmallow.validate import OneOf
+from marshmallow.validate import OneOf, Range
 from pydantic.v1.generics import GenericModel
 
 T = TypeVar("T")
@@ -94,3 +94,29 @@ class PostConfigSchema(Schema):
         description="The platform on which the post is made",
         example="twitter",
     )
+
+
+class TokensSchema(Schema):
+    input_tokens = fields.Integer(
+        description="Number of tokens used for the input prompt", example=150
+    )
+    output_tokens = fields.Integer(
+        description="Number of tokens generated in the response", example=250
+    )
+    total_tokens = fields.Integer(
+        description="Total number of tokens used (input + output)", example=400
+    )
+    total_cost = fields.Float(
+        description="Estimated cost of the request based on token usage (in USD)",
+        example=0.0025,
+    )
+
+number = fields.Int(
+    missing=1, validate=Range(min=1), description="Number of results (min 1)", example=2
+)
+
+user_query = fields.String(
+    missing=None,
+    description="User query",
+    example="What are some eco-friendly coffee packaging ideas?"
+)

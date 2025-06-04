@@ -1,7 +1,7 @@
 from enum import Enum
 from marshmallow import Schema, fields
-from marshmallow.validate import OneOf, Range, Length
-from app.dtos.common import PostConfigSchema, Language
+from marshmallow.validate import OneOf, Length
+from app.dtos.common import PostConfigSchema, Language, number
 
 
 # --- Enums for command types ---
@@ -105,12 +105,7 @@ class BaseCommandSchema(Schema):
     post_config = fields.Nested(
         PostConfigSchema, description="Additional post configuration"
     )
-    number = fields.Int(
-        missing=1,
-        validate=Range(min=1),
-        description="Number of results (min 1)",
-        example=2,
-    )
+    number = number
 
 
 # --- Specific request schemas ---
