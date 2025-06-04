@@ -26,5 +26,6 @@ def generate_ideas(args):
     }
     return success_response(data=result.get("ideas", []), meta=meta), HTTPStatus.OK
 
+
 def init_ideas(api: Api):
     api.register_blueprint(bp)

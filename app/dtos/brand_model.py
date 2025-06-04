@@ -65,7 +65,10 @@ class KnowledgeBaseSchema(Schema):
     documents = fields.List(
         fields.String(),
         description="List of file paths or URLs to knowledge documents",
-        example=["https://kimia.social/docs/brand-guidelines.pdf", "https://kimia.social/docs/coffees-sourcing.pdf"],
+        example=[
+            "https://kimia.social/docs/brand-guidelines.pdf",
+            "https://kimia.social/docs/coffees-sourcing.pdf",
+        ],
     )
     landing_pages = fields.List(
         fields.String(),

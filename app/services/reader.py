@@ -19,11 +19,13 @@ from pptx import Presentation
 
 class UnsupportedFileTypeError(Exception):
     """Raised when the file extension is not supported by FileReader."""
+
     pass
 
 
 class FileProcessingError(Exception):
     """Raised when an error occurs during file reading or parsing."""
+
     pass
 
 
@@ -52,7 +54,7 @@ class FileReader:
         if not path_obj.exists():
             raise FileNotFoundError(f"File not found: {file_path}")
 
-        ext = path_obj.suffix.lower().lstrip('.')
+        ext = path_obj.suffix.lower().lstrip(".")
         handler = FileReader._get_handler(ext)
         if not handler:
             raise UnsupportedFileTypeError(f"Unsupported file extension: '{ext}'")
@@ -68,24 +70,24 @@ class FileReader:
     @staticmethod
     def _get_handler(key: str) -> Optional[Callable[[pathlib.Path], str]]:
         return {
-            'docx': FileReader._read_docx,
-            'doc': FileReader._read_doc,
-            'pdf': FileReader._read_pdf,
-            'xlsx': FileReader._read_xlsx,
-            'xls': FileReader._read_xls,
-            'txt': FileReader._read_txt,
-            'csv': FileReader._read_csv,
-            'tsv': FileReader._read_tsv,
-            'md': FileReader._read_md,
-            'pptx': FileReader._read_pptx,
-            'png': FileReader._read_image_ocr,
-            'jpg': FileReader._read_image_ocr,
-            'jpeg': FileReader._read_image_ocr,
-            'json': FileReader._read_json,
-            'yaml': FileReader._read_yaml,
-            'yml': FileReader._read_yaml,
-            'html': FileReader._read_html,
-            'htm': FileReader._read_html,
+            "docx": FileReader._read_docx,
+            "doc": FileReader._read_doc,
+            "pdf": FileReader._read_pdf,
+            "xlsx": FileReader._read_xlsx,
+            "xls": FileReader._read_xls,
+            "txt": FileReader._read_txt,
+            "csv": FileReader._read_csv,
+            "tsv": FileReader._read_tsv,
+            "md": FileReader._read_md,
+            "pptx": FileReader._read_pptx,
+            "png": FileReader._read_image_ocr,
+            "jpg": FileReader._read_image_ocr,
+            "jpeg": FileReader._read_image_ocr,
+            "json": FileReader._read_json,
+            "yaml": FileReader._read_yaml,
+            "yml": FileReader._read_yaml,
+            "html": FileReader._read_html,
+            "htm": FileReader._read_html,
         }.get(key)
 
     @staticmethod
@@ -146,19 +148,19 @@ class FileReader:
     @staticmethod
     def _read_txt(path: pathlib.Path) -> str:
         try:
-            return path.read_text(encoding='utf-8', errors='ignore').strip()
+            return path.read_text(encoding="utf-8", errors="ignore").strip()
         except Exception as e:
             raise FileProcessingError(f"Unable to read .txt file: {e}")
 
     @staticmethod
     def _read_tsv(path: pathlib.Path) -> str:
-        return FileReader._read_csv(path, '\t')
+        return FileReader._read_csv(path, "\t")
 
     @staticmethod
-    def _read_csv(path: pathlib.Path, delimiter: str = ',') -> str:
+    def _read_csv(path: pathlib.Path, delimiter: str = ",") -> str:
         try:
             lines = []
-            with path.open(newline='', encoding='utf-8', errors='ignore') as f:
+            with path.open(newline="", encoding="utf-8", errors="ignore") as f:
                 reader = csv.reader(f, delimiter=delimiter)
                 for row in reader:
                     lines.append(" ".join(cell for cell in row if cell is not None))
@@ -169,7 +171,7 @@ class FileReader:
     @staticmethod
     def _read_md(path: pathlib.Path) -> str:
         try:
-            return path.read_text(encoding='utf-8', errors='ignore').strip()
+            return path.read_text(encoding="utf-8", errors="ignore").strip()
         except Exception as e:
             raise FileProcessingError(f"Unable to read .md file: {e}")
 
@@ -197,7 +199,7 @@ class FileReader:
     @staticmethod
     def _read_json(path: pathlib.Path) -> str:
         try:
-            data = json.loads(path.read_text(encoding='utf-8'))
+            data = json.loads(path.read_text(encoding="utf-8"))
             return json.dumps(data, indent=2)
         except Exception as e:
             raise FileProcessingError(f"Unable to read .json file: {e}")
@@ -205,7 +207,7 @@ class FileReader:
     @staticmethod
     def _read_yaml(path: pathlib.Path) -> str:
         try:
-            data = yaml.safe_load(path.read_text(encoding='utf-8'))
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
             return yaml.dump(data, sort_keys=False)
         except Exception as e:
             raise FileProcessingError(f"Unable to read .yaml/.yml file: {e}")
@@ -213,9 +215,8 @@ class FileReader:
     @staticmethod
     def _read_html(path: pathlib.Path) -> str:
         try:
-            html = path.read_text(encoding='utf-8', errors='ignore')
-            soup: BeautifulSoup = BeautifulSoup(html, 'html.parser')  # add type hint
+            html = path.read_text(encoding="utf-8", errors="ignore")
+            soup: BeautifulSoup = BeautifulSoup(html, "html.parser")  # add type hint
             return soup.get_text(separator=" ", strip=True)
         except Exception as e:
             raise FileProcessingError(f"Unable to read .html/.htm file: {e}")
-

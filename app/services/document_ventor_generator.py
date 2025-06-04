@@ -12,7 +12,9 @@ from config import Config
 CHUNK_SIZE = 500
 CHUNK_OVERLAP = 100
 EMBEDDING_MODEL = OpenAIEmbeddings(model="text-embedding-3-small")
-TEXT_SPLITTER = RecursiveCharacterTextSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
+TEXT_SPLITTER = RecursiveCharacterTextSplitter(
+    chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP
+)
 
 
 class DocumentVectorGenerator:
@@ -40,7 +42,7 @@ class DocumentVectorGenerator:
         persistent_db = Chroma(
             persist_directory=self.persist_directory,
             embedding_function=EMBEDDING_MODEL,
-            collection_name=self.collection_name
+            collection_name=self.collection_name,
         )
 
         # Process new documents if any
@@ -69,8 +71,7 @@ class DocumentVectorGenerator:
         # Create in-memory vector store for current session
         if all_documents_for_session:
             self.current_session_db = FAISS.from_documents(
-                all_documents_for_session,
-                EMBEDDING_MODEL
+                all_documents_for_session, EMBEDDING_MODEL
             )
         else:
             self.current_session_db = None
@@ -89,6 +90,6 @@ class DocumentVectorGenerator:
         db = Chroma(
             persist_directory=self.persist_directory,
             embedding_function=EMBEDDING_MODEL,
-            collection_name=self.collection_name
+            collection_name=self.collection_name,
         )
         return db.as_retriever(search_kwargs={"k": k})

@@ -111,6 +111,7 @@ class TokensSchema(Schema):
         example=0.0025,
     )
 
+
 number = fields.Int(
     missing=1, validate=Range(min=1), description="Number of results (min 1)", example=2
 )
@@ -118,5 +119,5 @@ number = fields.Int(
 user_query = fields.String(
     missing=None,
     description="User query",
-    example="What are some eco-friendly coffee packaging ideas?"
+    example="What are some eco-friendly coffee packaging ideas?",
 )
