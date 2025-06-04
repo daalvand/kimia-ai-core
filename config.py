@@ -1,13 +1,6 @@
 import os
-import hashlib
 from pathlib import Path
-from typing import List
 from dotenv import load_dotenv
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_openai import OpenAIEmbeddings
-from langchain_core.documents import Document
-from langchain.vectorstores import Chroma
-from app.services.document_loader import load_documents
 
 basedir = Path(__file__).resolve().parent
 load_dotenv(basedir / ".env")
