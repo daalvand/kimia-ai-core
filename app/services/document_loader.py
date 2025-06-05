@@ -6,7 +6,6 @@ from app.services.reader import FileReader
 
 
 class DocumentLoader:
-
     @staticmethod
     def load_documents(input_docs: List[str]) -> list[Document]:
         docs: list[Document] = []

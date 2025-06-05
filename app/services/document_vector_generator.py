@@ -3,12 +3,14 @@ from pathlib import Path
 from typing import List, Dict, Optional
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
+
 # from langchain.embeddings import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 from app.services.document_loader import DocumentLoader
 from config import Config
+
 
 class DocumentVectorGenerator:
     persist_dir: Path
@@ -25,8 +27,7 @@ class DocumentVectorGenerator:
 
         self.collection_name = config.CHROMA_COLLECTION_NAME
         self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=config.CHUNK_SIZE,
-            chunk_overlap=config.CHUNK_OVERLAP
+            chunk_size=config.CHUNK_SIZE, chunk_overlap=config.CHUNK_OVERLAP
         )
 
         self.embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
@@ -35,11 +36,13 @@ class DocumentVectorGenerator:
         self.db = Chroma(
             persist_directory=str(self.persist_dir),
             embedding_function=self.embedding_model,
-            collection_name=self.collection_name
+            collection_name=self.collection_name,
         )
         self.last_doc_list = []
 
-    def insert_or_fetch_documents(self, doc_list: List[str]) -> "DocumentVectorGenerator":
+    def insert_or_fetch_documents(
+        self, doc_list: List[str]
+    ) -> "DocumentVectorGenerator":
         self.last_doc_list = doc_list
         path_hashes: Dict[str, str] = {
             p: hashlib.md5(p.encode()).hexdigest() for p in doc_list
@@ -50,13 +53,14 @@ class DocumentVectorGenerator:
             if not (self.persist_dir / f"{h}.txt").exists():
                 new_paths.append(p)
 
-
         if new_paths:
             loaded: List[Document] = DocumentLoader.load_documents(input_docs=new_paths)
             chunks: List[Document] = []
             for doc, path in zip(loaded, new_paths):
                 h: str = path_hashes[path]
-                (self.persist_dir / f"{h}.txt").write_text(doc.page_content.strip(), encoding="utf-8")
+                (self.persist_dir / f"{h}.txt").write_text(
+                    doc.page_content.strip(), encoding="utf-8"
+                )
                 for chunk in self.text_splitter.split_documents([doc]):
                     chunk.metadata = {"source": path}
                     chunks.append(chunk)

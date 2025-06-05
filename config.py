@@ -37,4 +37,6 @@ class Config:
 
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 500))
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
-    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "entence-transformers/all-MiniLM-L6-v2")
+    EMBEDDING_MODEL = os.getenv(
+        "EMBEDDING_MODEL", "entence-transformers/all-MiniLM-L6-v2"
+    )

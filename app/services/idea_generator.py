@@ -53,10 +53,9 @@ class IdeaGenerator:
         if not user_query.strip():
             return ""
 
-        prompt = ChatPromptTemplate.from_messages([
-            ("system", cls.SYSTEM_PROMPT),
-            ("human", "{input}")
-        ])
+        prompt = ChatPromptTemplate.from_messages(
+            [("system", cls.SYSTEM_PROMPT), ("human", "{input}")]
+        )
 
         chain = create_retrieval_chain(
             retriever, create_stuff_documents_chain(cls.llm, prompt)
