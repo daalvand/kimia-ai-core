@@ -34,3 +34,7 @@ class Config:
     OPENAPI_URL_PREFIX = ""
     OPENAPI_SWAGGER_UI_PATH = "/docs"
     OPENAPI_SWAGGER_UI_URL = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.11.1/"
+
+    CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 500))
+    CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
+    EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "entence-transformers/all-MiniLM-L6-v2")

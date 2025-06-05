@@ -49,14 +49,15 @@ class IdeaGenerator:
         return doc_gen.get_session_retriever()
 
     @classmethod
-    def _rag_query(cls, user_query: str, retriever) -> str:
+    def _proceed_knowledge_base(cls, user_query: str, retriever) -> str:
         if not user_query.strip():
             return ""
-        prompt = ChatPromptTemplate.from_messages(
-            [("system", cls.SYSTEM_PROMPT), ("human", "{input}")]
-        )
 
-        print(prompt)
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", cls.SYSTEM_PROMPT),
+            ("human", "{input}")
+        ])
+
         chain = create_retrieval_chain(
             retriever, create_stuff_documents_chain(cls.llm, prompt)
         )
@@ -119,12 +120,12 @@ class IdeaGenerator:
         cls._ensure_tracker()
         brand_model = input_data.get("brand_model", {})
         retriever = cls._create_retriever(brand_model.get("knowledge_base"))
-        knowledge_base_info = cls._rag_query(
+        proceed_knowledge_base = cls._proceed_knowledge_base(
             input_data.get("user_query", ""), retriever
         )
-        response = cls._generate(input_data, knowledge_base_info)
+        response = cls._generate(input_data, proceed_knowledge_base)
         return {
-            "knowledge_base_info": knowledge_base_info,
+            "knowledge_base_info": proceed_knowledge_base,
             "billing_info": cls.tracker.billing_info,
             "ideas": response,
         }

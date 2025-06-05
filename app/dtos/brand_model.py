@@ -156,10 +156,9 @@ class AudienceDemographicsSchema(Schema):
         example=["Muslim", "Jewish"],
     )
     language = fields.List(
-        fields.String(),
+        fields.String(validate=OneOf([e.value for e in Language])),
         description="Languages spoken by the audience",
-        example=["spanish", "french"],
-        validate=OneOf([e.value for e in Language]),
+        example=[Language.ENGLISH.value, Language.FRENCH.value],
     )
     income_class = fields.List(
         fields.String(),
