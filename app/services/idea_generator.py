@@ -5,7 +5,7 @@ from langchain_community.callbacks import get_openai_callback
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain.chains import create_retrieval_chain
 
-from app.services.document_ventor_generator import DocumentVectorGenerator
+from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
 from config import Config
@@ -46,7 +46,7 @@ class IdeaGenerator:
 
         doc_gen = DocumentVectorGenerator(Config())
         doc_gen.insert_or_fetch_documents(all_documents)
-        return doc_gen.get_session_retriever()
+        return doc_gen.get_retriever()
 
     @classmethod
     def _proceed_knowledge_base(cls, user_query: str, retriever) -> str:
