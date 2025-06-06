@@ -40,9 +40,7 @@ class DocumentVectorGenerator:
         )
         self.last_doc_list = []
 
-    def insert_or_fetch_documents(
-        self, doc_list: List[str]
-    ) -> "DocumentVectorGenerator":
+    def insert_or_fetch_documents(self, doc_list: List[str]) -> "DocumentVectorGenerator":
         self.last_doc_list = doc_list
         path_hashes: Dict[str, str] = {
             p: hashlib.md5(p.encode()).hexdigest() for p in doc_list
@@ -54,7 +52,8 @@ class DocumentVectorGenerator:
                 new_paths.append(p)
 
         if new_paths:
-            loaded: List[Document] = DocumentLoader.load_documents(input_docs=new_paths)
+            loaded: List[Document] = DocumentLoader.load(input_docs=new_paths)
+
             chunks: List[Document] = []
             for doc, path in zip(loaded, new_paths):
                 h: str = path_hashes[path]

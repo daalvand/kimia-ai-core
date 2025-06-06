@@ -6,7 +6,7 @@ from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import BaseMessage
 
 from app.dtos.common import SuccessResponse
-from app.utils.command_prompts import Prompts
+from app.prompts.command_prompts import Prompts
 from config import Config
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker

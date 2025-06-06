@@ -1,3 +1,5 @@
+# config.py
+
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -38,5 +40,9 @@ class Config:
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 500))
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
     EMBEDDING_MODEL = os.getenv(
-        "EMBEDDING_MODEL", "entence-transformers/all-MiniLM-L6-v2"
+        "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
     )
+
+    MAX_DOWNLOAD_SIZE = int(os.getenv("MAX_DOWNLOAD_SIZE", 100 * 1024 * 1024))
+    DOWNLOAD_TIMEOUT = float(os.getenv("DOWNLOAD_TIMEOUT", 20.0))
+    DOWNLOAD_CONNECT_TIMEOUT = float(os.getenv("DOWNLOAD_CONNECT_TIMEOUT", 20.0))

@@ -1,25 +1,32 @@
+import asyncio
 from pathlib import Path
 from typing import List
+from urllib.parse import urlparse
+
 from langchain_core.documents import Document
 from langchain_community.document_transformers import html2text
+
+from app.services.downloader import Downloader
 from app.services.reader import FileReader
 
 
 class DocumentLoader:
     @staticmethod
-    def load_documents(input_docs: List[str]) -> list[Document]:
-        docs: list[Document] = []
+    def load(input_docs: List[str]) -> List[Document]:
 
-        for path_str in input_docs:
-            path = Path(path_str)
+        urls = [d for d in input_docs if urlparse(d).scheme in ("http", "https")]
+        locals_ = [Path(d) for d in input_docs if urlparse(d).scheme not in ("http", "https")]
+        downloaded = asyncio.run(Downloader.fetch_many(urls))
+
+        paths = locals_ + downloaded
+        docs: List[Document] = []
+        for path in paths:
             if not path.is_file():
                 continue
-
-            read_file = FileReader.read_file(str(path))
-            metadata = {"source": path.name, "file_type": read_file[1].upper()}
-            doc = Document(page_content=read_file[0], metadata=metadata)
-            if metadata["file_type"].lower() == "html":
-                doc = html2text.Document(doc.page_content)
-            docs.append(doc)
-
+            content, ftype = FileReader.read_file(str(path))
+            meta = {"source": path.name, "file_type": ftype.upper()}
+            if ftype.lower() == "html":
+                docs.append(html2text.Document(content))
+            else:
+                docs.append(Document(page_content=content, metadata=meta))
         return docs

@@ -11,9 +11,9 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
     api.init_app(app)
-    init_home(app)
     register_auth_to_swagger()
     register_response_handlers(app)
+    init_home(app)
     init_commands(api)
     init_ideas(api)
 

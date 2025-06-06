@@ -65,23 +65,17 @@ class KnowledgeBaseSchema(Schema):
     documents = fields.List(
         fields.String(),
         description="List of file paths or URLs to knowledge documents",
-        example=[
-            "https://kimia.social/docs/brand-guidelines.pdf",
-            "https://kimia.social/docs/coffees-sourcing.pdf",
-        ],
+        example=["https://orangutan.coffee/wp-content/uploads/2020/12/oucoffee-CD-guide-EN-web.pdf"],
     )
     landing_pages = fields.List(
         fields.String(),
         description="List of URLs to landing pages",
-        example=["https://beanandleaf.com/home", "https://beanandleaf.com/about"],
+        example=["https://orangutan.coffee/en/", "https://orangutan.coffee/en/about-us/socp/"],
     )
     social_media = fields.List(
         fields.String(),
         description="List of social media profile URLs",
-        example=[
-            "https://instagram.com/beanandleaf",
-            "https://twitter.com/beanandleaf",
-        ],
+        example=["https://www.instagram.com/orangutancoffee"],
     )
 
 

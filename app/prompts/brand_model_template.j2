@@ -1,0 +1,167 @@
+{% if brand_information.brand_overview %}
+    {% if brand_information.brand_overview.name %}
+        Brand Name: {{ brand_information.brand_overview.name }}
+    {% endif %}
+    {% if brand_information.brand_overview.bio %}
+        Brand Bio: {{ brand_information.brand_overview.bio }}
+    {% endif %}
+    {% if brand_information.brand_overview.tagline %}
+        Tagline: {{ brand_information.brand_overview.tagline }}
+    {% endif %}
+    {% if brand_information.brand_overview.business_model %}
+        Business Model: {{ brand_information.brand_overview.business_model }}
+    {% endif %}
+{% endif %}
+
+{% if brand_information.visual_design %}
+    Visual Design:
+    {% if brand_information.visual_design.colors %}
+        • Colors: {{ brand_information.visual_design.colors | join(", ") }}
+    {% endif %}
+    {% if brand_information.visual_design.typography %}
+        • Typography: {{ brand_information.visual_design.typography }}
+    {% endif %}
+{% endif %}
+
+{% if brand_information.brand_values %}
+    Brand Values:
+    {% if brand_information.brand_values.vision %}
+        • Vision: {{ brand_information.brand_values.vision }}
+    {% endif %}
+    {% if brand_information.brand_values.mission %}
+        • Mission: {{ brand_information.brand_values.mission }}
+    {% endif %}
+    {% if brand_information.brand_values.core_values %}
+        • Core Values: {{ brand_information.brand_values.core_values | join(", ") }}
+    {% endif %}
+{% endif %}
+
+{% if knowledge_base %}
+    Knowledge Base:
+    {% if knowledge_base.documents %}
+        • Documents: {{ knowledge_base.documents | join(", ") }}
+    {% endif %}
+    {% if knowledge_base.landing_pages %}
+        • Landing Pages: {{ knowledge_base.landing_pages | join(", ") }}
+    {% endif %}
+    {% if knowledge_base.social_media %}
+        • Social Media: {{ knowledge_base.social_media | join(", ") }}
+    {% endif %}
+{% endif %}
+
+{% if brand_voice %}
+    Brand Voice:
+    {% if brand_voice.characteristics %}
+        • Characteristics: {{ brand_voice.characteristics | join(", ") }}
+    {% endif %}
+    {% if brand_voice.writing_style %}
+        • Writing Style: {{ brand_voice.writing_style | join(", ") }}
+    {% endif %}
+    {% if brand_voice.tone_of_voice %}
+        • Tone of Voice: {{ brand_voice.tone_of_voice | join(", ") }}
+    {% endif %}
+    {% if brand_voice.point_of_view %}
+        • Point of View: {{ brand_voice.point_of_view }}
+    {% endif %}
+    {% if brand_voice.length %}
+        • Length: {{ brand_voice.length }}
+    {% endif %}
+    {% if brand_voice.vocabulary_level %}
+        • Vocabulary Level: {{ brand_voice.vocabulary_level }}
+    {% endif %}
+{% endif %}
+
+{% if target_audience %}
+    Target Audience:
+    {% if target_audience.demographics %}
+        Demographics:
+        {% if target_audience.demographics.age_range %}
+            – Age Range: {{ target_audience.demographics.age_range | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.gender %}
+            – Gender: {{ target_audience.demographics.gender | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.educational_background %}
+            – Education: {{ target_audience.demographics.educational_background | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.geographic_distribution %}
+            – Geography: {{ target_audience.demographics.geographic_distribution | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.marital_status %}
+            – Marital Status: {{ target_audience.demographics.marital_status | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.occupation %}
+            – Occupation: {{ target_audience.demographics.occupation | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.ethnicity %}
+            – Ethnicity: {{ target_audience.demographics.ethnicity | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.religion %}
+            – Religion: {{ target_audience.demographics.religion | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.language %}
+            – Languages: {{ target_audience.demographics.language | join(", ") }}
+        {% endif %}
+        {% if target_audience.demographics.income_class %}
+            – Income Class: {{ target_audience.demographics.income_class | join(", ") }}
+        {% endif %}
+    {% endif %}
+
+    {% if target_audience.psychographics %}
+        Psychographics:
+        {% if target_audience.psychographics.interests_and_hobbies %}
+            – Interests & Hobbies: {{ target_audience.psychographics.interests_and_hobbies | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.lifestyle_choices %}
+            – Lifestyle: {{ target_audience.psychographics.lifestyle_choices | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.values_and_beliefs %}
+            – Values & Beliefs: {{ target_audience.psychographics.values_and_beliefs | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.emotional_triggers %}
+            – Emotional Triggers: {{ target_audience.psychographics.emotional_triggers | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.brand_preferences %}
+            – Brand Preferences: {{ target_audience.psychographics.brand_preferences | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.information_impact %}
+            – Information Impact: {{ target_audience.psychographics.information_impact | join(", ") }}
+        {% endif %}
+        {% if target_audience.psychographics.personality_traits %}
+            – Personality Traits: {{ target_audience.psychographics.personality_traits | join(", ") }}
+        {% endif %}
+    {% endif %}
+
+    {% if target_audience.behavioral %}
+        Behavioral:
+        {% if target_audience.behavioral.purchasing_behavior %}
+            – Purchasing Behavior: {{ target_audience.behavioral.purchasing_behavior | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.buying_frequency %}
+            – Buying Frequency: {{ target_audience.behavioral.buying_frequency | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.brand_loyalty %}
+            – Brand Loyalty: {{ target_audience.behavioral.brand_loyalty | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.shopping_preferences %}
+            – Shopping Preferences: {{ target_audience.behavioral.shopping_preferences | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.decision_making_process %}
+            – Decision Process: {{ target_audience.behavioral.decision_making_process | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.pain_points_and_challenges %}
+            – Pain Points: {{ target_audience.behavioral.pain_points_and_challenges | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.prefered_payment_method %}
+            – Payment Methods: {{ target_audience.behavioral.prefered_payment_method | join(", ") }}
+        {% endif %}
+        {% if target_audience.behavioral.product_usage %}
+            – Product Usage: {{ target_audience.behavioral.product_usage | join(", ") }}
+        {% endif %}
+    {% endif %}
+
+    {% if target_audience.segments.audience_segment %}
+        Segments:
+        – {{ target_audience.segments.audience_segment | join(", ") }}
+    {% endif %}
+{% endif %}
