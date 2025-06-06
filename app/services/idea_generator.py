@@ -19,8 +19,6 @@ class IdeaGenerator:
     tracker: TokenTracker = None
     llm = LLMClient(Config()).get_llm()
 
-    RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas")]
-
     @classmethod
     def _ensure_tracker(cls):
         if not cls.tracker:
@@ -94,9 +92,8 @@ class IdeaGenerator:
                     .get("demographics", {})
                     .get("language", Language.ENGLISH.value))
 
-        output_parser = StructuredOutputParser.from_response_schemas(
-            cls.RESPONSE_SCHEMAS
-        )
+        schema = ResponseSchema(name="ideas", description="List of ideas", type="array")
+        output_parser = StructuredOutputParser.from_response_schemas([schema])
         prompt = PromptTemplate(
             input_variables=[
                 "brand_model",

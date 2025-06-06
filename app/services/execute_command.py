@@ -90,7 +90,9 @@ class ExecuteCommand:
         cls._ensure_tracker()
 
         schema = ResponseSchema(
-            name="output", description="List of texts", type="string"
+            name="output",
+            description="List of output texts",
+            type="array",
         )
         parser = StructuredOutputParser.from_response_schemas([schema])
         format_instructions = parser.get_format_instructions()
