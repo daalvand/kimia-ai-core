@@ -15,6 +15,7 @@ You are an expert in brand strategy. Given:
 # Context: {context}
 # Knowledge Base: {knowledge_base_info}
 # Refine: {refine}
-Write exactly {number} social post ideas with icon (ideas only) in {target} language.
-{format_instructions}
+# Target Language: {target}
+# Output Format Instructions: {format_instructions}
+Generate exactly {number} social post ideas as plain strings.
 """

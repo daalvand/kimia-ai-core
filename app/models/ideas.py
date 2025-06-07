@@ -30,6 +30,10 @@ from app.models.brand_model import BrandModel
 
 
 class IdeasRequest(BaseModel):
+    brand_model: Optional[BrandModel] = Field(
+        None,
+        description="Brand Model"
+    )
     context: str = Field(
         ...,
         description="Context generated from different sources",
@@ -40,10 +44,6 @@ class IdeasRequest(BaseModel):
         ge=1,
         description="Number of ideas to generate",
         example=3
-    )
-    brand_model: Optional[BrandModel] = Field(
-        None,
-        description="Brand Model"
     )
     user_query: Optional[str] = Field(
         None,
