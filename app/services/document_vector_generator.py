@@ -63,7 +63,8 @@ class DocumentVectorGenerator:
                 for chunk in self.text_splitter.split_documents([doc]):
                     chunk.metadata = {"source": path}
                     chunks.append(chunk)
-            self.db.add_documents(chunks)
+            if chunks:
+                self.db.add_documents(chunks)
         return self
 
     def get_retriever(self, k: int = 4) -> BaseRetriever:
