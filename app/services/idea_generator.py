@@ -37,7 +37,7 @@ class IdeaGenerator:
 
     @classmethod
     def _get_proceed_knowledge_base(cls, input_data: Dict[str, Any]) -> str:
-        brand_model = input_data.get("brand_model", {})
+        brand_model = input_data.get("brand_model") or {}
         raw_knowledge_base = cls._get_raw_knowledge_bases(brand_model)
         knowledge_query = input_data.get("user_query", input_data.get("context"))
 
@@ -49,7 +49,7 @@ class IdeaGenerator:
 
     @classmethod
     def _get_raw_knowledge_bases(cls, brand_model: Dict[str, Any]) -> List[str]:
-        knowledge_bases = brand_model.get("knowledge_base", {})
+        knowledge_bases = brand_model.get("knowledge_base") or {}
         documents = knowledge_bases.get("documents", [])
         landing_pages = knowledge_bases.get("landing_pages", [])
         social_media = knowledge_bases.get("social_media", [])
@@ -86,11 +86,10 @@ class IdeaGenerator:
 
     @classmethod
     def _generate(cls, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
-        language = (input_data
-                    .get("brand_model", {})
-                    .get("target_audience", {})
-                    .get("demographics", {})
-                    .get("language", Language.ENGLISH.value))
+        brand_model = input_data.get("brand_model") or {}
+        target_audience = brand_model.get("target_audience") or {}
+        demographics = target_audience.get("demographics") or {}
+        language = demographics.get("language") or Language.ENGLISH.value
 
         schema = ResponseSchema(name="ideas", description="List of ideas", type="array")
         output_parser = StructuredOutputParser.from_response_schemas([schema])
@@ -107,7 +106,7 @@ class IdeaGenerator:
             template=IDEA_TEMPLATE,
         )
 
-        formatted_brand_model = render_brand_model(input_data["brand_model"])
+        formatted_brand_model = render_brand_model(brand_model)
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | cls.llm
         with get_openai_callback() as cb:
