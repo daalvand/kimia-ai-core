@@ -5,7 +5,7 @@ from langchain_community.callbacks import get_openai_callback
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import BaseMessage
 
-from app.dtos.common import SuccessResponse
+from app.models.common import SuccessResponse
 from app.prompts.command_prompts import Prompts
 from config import Config
 from app.services.llm import LLMClient

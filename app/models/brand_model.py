@@ -1,7 +1,7 @@
 from marshmallow import Schema, fields
 from marshmallow.validate import OneOf
 
-from app.dtos.common import Language
+from app.models.common import Language
 
 
 class BrandOverviewSchema(Schema):

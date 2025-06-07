@@ -1,12 +1,26 @@
-from flask import Blueprint, redirect, Flask
+from fastapi import APIRouter, Depends
+from fastapi.responses import RedirectResponse
+from config import Config
 
-bp = Blueprint("home", __name__)
+def get_settings() -> Config:
+    return Config()
+
+router = APIRouter()
 
 
-@bp.route("/", methods=["GET"])
-def get():
-    return redirect(location="/docs")
+@router.get("/", include_in_schema=False)
+def read_root():
+    return RedirectResponse(url="/docs")
 
 
-def init_home(app: Flask):
-    app.register_blueprint(bp)
+@router.get("/health", tags=["health"])
+def health_check(cfg: Config = Depends(get_settings)):
+    """
+    Simple health check endpoint.
+    Returns status plus some key config flags.
+    """
+    return {
+        "status": "ok",
+        "debug": cfg.DEBUG,
+        "database_configured": bool(cfg.SQLALCHEMY_DATABASE_URI),
+    }

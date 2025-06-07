@@ -31,11 +31,10 @@ class Config:
     CHROMA_API_KEY = os.getenv("CHROMA_API_KEY")
 
     API_TITLE = os.getenv("API_TITLE")
-    API_VERSION = "1.0"
+    API_VERSION = "1.0.0"
     OPENAPI_VERSION = "3.0.3"
     OPENAPI_URL_PREFIX = ""
     OPENAPI_SWAGGER_UI_PATH = "/docs"
-    OPENAPI_SWAGGER_UI_URL = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/4.11.1/"
 
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 500))
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))

@@ -12,7 +12,7 @@ Write your answer in 2-3 paragraphs.
 Context: {context}
 """
 
-improved_prompt = template = """
+IDEA_TEMPLATE = """
 You are an expert brand strategist. Generate exactly {number} social media post ideas with icons for this brand in {target} language.
 
 Brand Model: {brand_model}
