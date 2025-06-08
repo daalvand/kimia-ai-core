@@ -11,13 +11,13 @@ class GenerateIdeasMeta(BaseModel):
         description="Topic text generated from different sources",
         examples=["Discover the latest sustainable coffee trends and brewing techniques."],
     )
-    user_query: str = Field(...)
+    user_query: str
+    billing_info: Tokens
     knowledge_base_info: str = Field(
         ...,
         description="Knowledge base information",
         examples=["Refer to the 'Sustainable Coffee Practices' document for guidelines."],
     )
-    billing_info: Tokens = Field(...)
 
 
 class GenerateIdeasResponse(BaseModel):

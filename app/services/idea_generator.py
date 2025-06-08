@@ -16,17 +16,11 @@ from config import Config
 
 
 class IdeaGenerator:
-    tracker: TokenTracker = None
+    tracker: TokenTracker = TokenTracker()
     llm = LLMClient(Config()).get_llm()
 
     @classmethod
-    def _ensure_tracker(cls):
-        if not cls.tracker:
-            cls.tracker = TokenTracker()
-
-    @classmethod
     def generate_ideas(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        cls._ensure_tracker()
         proceed_knowledge_base = cls._get_proceed_knowledge_base(input_data)
         response = cls._generate(input_data, proceed_knowledge_base)
         return {

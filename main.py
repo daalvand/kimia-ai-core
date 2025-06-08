@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from app.exceptions.handlers import register_exception_handlers
 from app.routers.commands import router as commands_router
 from app.routers.ideas import router as ideas_router
+from app.routers.bio import router as bio_router
 from app.web.home import router as home_router
 from config import Config
 
@@ -26,6 +27,7 @@ app.include_router(home_router)
 
 app.include_router(commands_router, prefix="/api")
 app.include_router(ideas_router, prefix="/api")
+app.include_router(bio_router, prefix="/api")
 
 if __name__ == "__main__":
     parsed_url = urlparse(settings.BASE_URL)

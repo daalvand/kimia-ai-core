@@ -36,19 +36,6 @@
     {% endif %}
 {% endif %}
 
-{% if knowledge_base %}
-    Knowledge Base:
-    {% if knowledge_base.documents %}
-        • Documents: {{ knowledge_base.documents | join(", ") }}
-    {% endif %}
-    {% if knowledge_base.landing_pages %}
-        • Landing Pages: {{ knowledge_base.landing_pages | join(", ") }}
-    {% endif %}
-    {% if knowledge_base.social_media %}
-        • Social Media: {{ knowledge_base.social_media | join(", ") }}
-    {% endif %}
-{% endif %}
-
 {% if brand_voice %}
     Brand Voice:
     {% if brand_voice.characteristics %}
