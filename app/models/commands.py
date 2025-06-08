@@ -1,9 +1,9 @@
 from enum import Enum
-from typing import Dict, Any, Optional
+from typing import Optional, List
 
 from pydantic import BaseModel, Field, ConfigDict
 
-from app.models.common import PostConfig, Language
+from app.models.common import PostConfig, Language, Tokens
 
 
 class WritingType(str, Enum):
@@ -92,45 +92,45 @@ class BaseRequest(BaseModel):
     text: str = Field(
         ...,
         description="Text to process",
-        example=(
+        examples=[
             "Remote work has transformed how companies operate. "
             "Employees now collaborate across time zones, leverage digital tools, and enjoy greater flexibility in their schedules."
-        ),
+        ],
     )
     refine: Optional[str] = Field(
         None,
         description="Refinement instructions",
-        example="Make it more conversational and friendly.",
+        examples=["Make it more conversational and friendly."],
     )
     post_config: PostConfig = Field(..., description="Additional post configuration")
-    number: int = Field(1, ge=1, description="Number of results (min 1)", example=2)
+    number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 # --- Specific Request Schemas ---
 class WritingRequest(BaseRequest):
-    type: WritingType = Field(..., description="Type of writing command", example=WritingType.REWRITE)
+    type: WritingType = Field(..., description="Type of writing command", examples=[WritingType.REWRITE])
 
 
 class EditLengthRequest(BaseRequest):
-    type: EditLengthType = Field(..., description="Type of length edit", example=EditLengthType.MAKE_LONGER)
+    type: EditLengthType = Field(..., description="Type of length edit", examples=[EditLengthType.MAKE_LONGER])
 
 
 class AdjustToneRequest(BaseRequest):
-    type: ToneType = Field(..., description="Tone adjustment type", example=ToneType.FORMAL)
+    type: ToneType = Field(..., description="Tone adjustment type", examples=[ToneType.FORMAL])
 
 
 class ReshapeRequest(BaseRequest):
-    type: ReshapeType = Field(..., description="Reshape type", example=ReshapeType.LIST)
+    type: ReshapeType = Field(..., description="Reshape type", examples=[ReshapeType.LIST])
 
 
 class PointOfViewRequest(BaseRequest):
-    type: POVType = Field(..., description="Point of view", example=POVType.FIRST_PERSON)
+    type: POVType = Field(..., description="Point of view", examples=[POVType.FIRST_PERSON])
 
 
 class VocabLevelRequest(BaseRequest):
-    type: VocabLevel = Field(..., description="Vocabulary level", example=VocabLevel.SIMPLE)
+    type: VocabLevel = Field(..., description="Vocabulary level", examples=[VocabLevel.SIMPLE])
 
 
 class FixGrammarRequest(BaseRequest):
@@ -138,11 +138,11 @@ class FixGrammarRequest(BaseRequest):
 
 
 class SummarizeRequest(BaseRequest):
-    type: SummarizeType = Field(..., description="Summarization style or depth", example=SummarizeType.BRIEF)
+    type: SummarizeType = Field(..., description="Summarization style or depth", examples=[SummarizeType.BRIEF])
 
 
 class CtaRequest(BaseRequest):
-    type: CtaType = Field(..., description="Call-to-Action type", example=CtaType.BOOST_ENGAGEMENT)
+    type: CtaType = Field(..., description="Call-to-Action type", examples=[CtaType.BOOST_ENGAGEMENT])
 
 
 class HashtagsRequest(BaseRequest):
@@ -154,15 +154,15 @@ class EmojisRequest(BaseRequest):
 
 
 class AddonsRequest(BaseRequest):
-    type: AddonsType = Field(..., description="Content addon type", example=AddonsType.ADD_DEFINITION)
+    type: AddonsType = Field(..., description="Content addon type", examples=[AddonsType.ADD_DEFINITION])
 
 
 class HookRequest(BaseRequest):
-    type: HookType = Field(..., description="Hook type", example=HookType.ADD_QUESTION)
+    type: HookType = Field(..., description="Hook type", examples=[HookType.ADD_QUESTION])
 
 
 class TranslateRequest(BaseRequest):
-    target_language: Language = Field(..., description="Target language for translation", example=Language.ENGLISH)
+    target_language: Language = Field(..., description="Target language for translation", examples=[Language.ENGLISH])
 
 
 class UserCommandRequest(BaseRequest):
@@ -170,25 +170,17 @@ class UserCommandRequest(BaseRequest):
         ...,
         min_length=10,
         description="Custom command to execute (minimum 10 characters)",
-        example="extract key takeaways",
+        examples=["extract key takeaways"],
     )
 
 
-# --- Response Schema ---
+class ResponseMeta(BaseModel):
+    input_text: str = Field(..., description="The original prompt text")
+    billing_info: Tokens
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+
 class CommandResponse(BaseModel):
-    data: list[str] = Field(..., description="Generated outputs", example=["Output 1", "Output 2"])
-    meta: Dict[str, Any] = Field(
-        ...,
-        description="Metadata including input text and billing info",
-        example={
-            "input_text": "Hello world!",
-            "billing_info": {
-                "input_tokens": 10,
-                "output_tokens": 50,
-                "total_tokens": 60,
-                "total_cost": 0.012,
-            },
-        },
-    )
-
+    data: List[str] = Field(..., description="Generated outputs", examples=[["Output 1", "Output 2"]])
+    meta: ResponseMeta
     model_config = ConfigDict(arbitrary_types_allowed=True)

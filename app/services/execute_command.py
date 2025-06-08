@@ -66,14 +66,10 @@ class ExecuteCommand:
 
         extra_vars = cls.COMMANDS[key].get("extra_vars", [])
 
-        return PromptTemplate(
-            input_variables=(cls.COMMON_VARS + extra_vars), template=template
-        )
+        return PromptTemplate(input_variables=(cls.COMMON_VARS + extra_vars), template=template)
 
     @classmethod
-    def _safe_parse_response(
-        cls, raw: BaseMessage, parser: StructuredOutputParser
-    ) -> list:
+    def _safe_parse_response(cls, raw: BaseMessage, parser: StructuredOutputParser) -> list:
         """
         Try to parse the raw LLM response safely.
         Falls back to stripping markdown/code block noise or using raw text if needed.
@@ -105,9 +101,7 @@ class ExecuteCommand:
         chain = prompt | llm_service.get_llm()
 
         with get_openai_callback() as cb:
-            raw = chain.invoke(
-                {**input_data, "format_instructions": format_instructions}
-            )
+            raw = chain.invoke({**input_data, "format_instructions": format_instructions})
 
         parsed = cls._safe_parse_response(raw, parser)
 

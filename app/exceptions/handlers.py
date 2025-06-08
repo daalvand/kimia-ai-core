@@ -13,13 +13,16 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     payload = ErrorResponse(message="Validation error", errors=errs, code=422).model_dump()
     return JSONResponse(status_code=422, content=payload)
 
+
 async def http_exception_handler(request: Request, exc: HTTPException):
     payload = ErrorResponse(message=exc.detail, errors={}, code=exc.status_code).model_dump()
     return JSONResponse(status_code=exc.status_code, content=payload)
 
+
 async def generic_exception_handler(request: Request, exc: Exception):
     payload = ErrorResponse(message="Internal server error", errors={}, code=500).model_dump()
     return JSONResponse(status_code=500, content=payload)
+
 
 def register_exception_handlers(app):
     app.add_exception_handler(RequestValidationError, validation_exception_handler)

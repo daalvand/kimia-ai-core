@@ -17,15 +17,15 @@ app = FastAPI(
     openapi_url=f"{settings.OPENAPI_URL_PREFIX}/openapi.json",
     docs_url=settings.OPENAPI_SWAGGER_UI_PATH,
     debug=settings.DEBUG,
-    root_path=""
+    root_path="",
 )
 
 register_exception_handlers(app)
 
 app.include_router(home_router)
 
-app.include_router(commands_router, prefix='/api')
-app.include_router(ideas_router, prefix='/api')
+app.include_router(commands_router, prefix="/api")
+app.include_router(ideas_router, prefix="/api")
 
 if __name__ == "__main__":
     parsed_url = urlparse(settings.BASE_URL)

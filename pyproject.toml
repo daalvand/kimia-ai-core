@@ -1,2 +1,5 @@
 [tool.ruff]
 extend-exclude = [".venv", "venv", ".idea", ".vscode", ".git", ".github"]
+line-length = 120
+
+[tool.ruff.format]

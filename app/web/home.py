@@ -2,8 +2,10 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import RedirectResponse
 from config import Config
 
+
 def get_settings() -> Config:
     return Config()
+
 
 router = APIRouter()
 

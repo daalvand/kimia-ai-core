@@ -42,9 +42,7 @@ class DocumentVectorGenerator:
 
     def insert_or_fetch_documents(self, doc_list: List[str]) -> "DocumentVectorGenerator":
         self.last_doc_list = doc_list
-        path_hashes: Dict[str, str] = {
-            p: hashlib.md5(p.encode()).hexdigest() for p in doc_list
-        }
+        path_hashes: Dict[str, str] = {p: hashlib.md5(p.encode()).hexdigest() for p in doc_list}
 
         new_paths = []
         for p, h in path_hashes.items():
@@ -57,9 +55,7 @@ class DocumentVectorGenerator:
             chunks: List[Document] = []
             for doc, path in zip(loaded, new_paths):
                 h: str = path_hashes[path]
-                (self.persist_dir / f"{h}.txt").write_text(
-                    doc.page_content.strip(), encoding="utf-8"
-                )
+                (self.persist_dir / f"{h}.txt").write_text(doc.page_content.strip(), encoding="utf-8")
                 for chunk in self.text_splitter.split_documents([doc]):
                     chunk.metadata = {"source": path}
                     chunks.append(chunk)
@@ -68,7 +64,5 @@ class DocumentVectorGenerator:
         return self
 
     def get_retriever(self, k: int = 4) -> BaseRetriever:
-        filter_arg: Optional[Dict[str, List[str]]] = (
-            {"source": self.last_doc_list} if self.last_doc_list else None
-        )
+        filter_arg: Optional[Dict[str, List[str]]] = {"source": self.last_doc_list} if self.last_doc_list else None
         return self.db.as_retriever(search_kwargs={"k": k}, filter=filter_arg)

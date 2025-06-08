@@ -4,10 +4,23 @@ from fastapi import APIRouter, Depends
 
 from app.middleware.auth import get_api_key
 from app.models.commands import (
-    WritingRequest, EditLengthRequest, AdjustToneRequest, ReshapeRequest,
-    PointOfViewRequest, VocabLevelRequest, FixGrammarRequest, SummarizeRequest,
-    HashtagsRequest, EmojisRequest, CtaRequest, AddonsRequest, HookRequest,
-    TranslateRequest, BaseRequest, UserCommandRequest, CommandResponse
+    WritingRequest,
+    EditLengthRequest,
+    AdjustToneRequest,
+    ReshapeRequest,
+    PointOfViewRequest,
+    VocabLevelRequest,
+    FixGrammarRequest,
+    SummarizeRequest,
+    HashtagsRequest,
+    EmojisRequest,
+    CtaRequest,
+    AddonsRequest,
+    HookRequest,
+    TranslateRequest,
+    BaseRequest,
+    UserCommandRequest,
+    CommandResponse,
 )
 from app.models.common import Language
 from app.services.execute_command import ExecuteCommand
@@ -18,9 +31,10 @@ router = APIRouter(
     dependencies=[Depends(get_api_key)],
 )
 
+
 def _handle_request(inputs: BaseRequest, callback: Callable):
     inputs = inputs.model_dump()
-    post_config = inputs.pop('post_config', {})
+    post_config = inputs.pop("post_config", {})
     flags = post_config.get("flags", {})
     inputs["post_length"] = post_config.get("length", "original")
     inputs["post_platform"] = post_config.get("platform", "general")
@@ -28,8 +42,6 @@ def _handle_request(inputs: BaseRequest, callback: Callable):
     inputs["post_hashtags"] = "include" if flags.get("hashtags") else "omit"
     inputs["post_language"] = post_config.get("language", Language.ENGLISH.value)
     return callback(inputs)
-
-
 
 
 @router.post("/writing", response_model=CommandResponse)

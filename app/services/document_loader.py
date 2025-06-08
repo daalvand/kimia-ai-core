@@ -13,7 +13,6 @@ from app.services.reader import FileReader
 class DocumentLoader:
     @staticmethod
     def load(input_docs: List[str]) -> List[Document]:
-
         urls = [d for d in input_docs if urlparse(d).scheme in ("http", "https")]
         locals_ = [Path(d) for d in input_docs if urlparse(d).scheme not in ("http", "https")]
         downloaded = asyncio.run(Downloader.fetch_many(urls))

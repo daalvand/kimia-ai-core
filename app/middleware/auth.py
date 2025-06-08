@@ -6,9 +6,8 @@ from config import Config
 
 api_key_header = APIKeyHeader(name="X-API-KEY", auto_error=False)
 
-def get_api_key(
-    x_api_key: Optional[str] = Security(api_key_header)
-) -> str:
+
+def get_api_key(x_api_key: Optional[str] = Security(api_key_header)) -> str:
     """
     FastAPI dependency to require a valid API key on every request.
     Raises 401 if missing/invalid.

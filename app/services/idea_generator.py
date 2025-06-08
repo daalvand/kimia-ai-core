@@ -57,7 +57,9 @@ class IdeaGenerator:
         return documents + landing_pages + social_media
 
     @staticmethod
-    def _create_knowledge_base_retriever(knowladge_base_data: List[str]) -> BaseRetriever:
+    def _create_knowledge_base_retriever(
+        knowladge_base_data: List[str],
+    ) -> BaseRetriever:
         doc_gen = DocumentVectorGenerator(Config())
         doc_gen.insert_or_fetch_documents(knowladge_base_data)
         return doc_gen.get_retriever()
@@ -67,13 +69,9 @@ class IdeaGenerator:
         if not query.strip():
             return ""
 
-        prompt = ChatPromptTemplate.from_messages(
-            [("system", SYSTEM_PROMPT), ("human", "{input}")]
-        )
+        prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{input}")])
 
-        chain = create_retrieval_chain(
-            retriever, create_stuff_documents_chain(cls.llm, prompt)
-        )
+        chain = create_retrieval_chain(retriever, create_stuff_documents_chain(cls.llm, prompt))
         with get_openai_callback() as cb:
             results = chain.invoke({"input": query})
         cls.tracker.update(
@@ -110,15 +108,17 @@ class IdeaGenerator:
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | cls.llm
         with get_openai_callback() as cb:
-            response = chain.invoke({
-                "context": input_data["context"],
-                "knowledge_base_info": knowledge_info,
-                "refine": input_data["refine"],
-                "number": input_data["number"],
-                "brand_model": formatted_brand_model,
-                "target": language,
-                "format_instructions": format_instructions,
-            })
+            response = chain.invoke(
+                {
+                    "context": input_data["context"],
+                    "knowledge_base_info": knowledge_info,
+                    "refine": input_data["refine"],
+                    "number": input_data["number"],
+                    "brand_model": formatted_brand_model,
+                    "target": language,
+                    "format_instructions": format_instructions,
+                }
+            )
         parsed = output_parser.parse(response.content)
         if not isinstance(parsed.get("ideas", []), list):
             raise ValueError("Invalid response format")

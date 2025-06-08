@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 import httpx
 from config import Config
 
+
 class Downloader:
     MAX_SIZE = Config.MAX_DOWNLOAD_SIZE
     TIMEOUT = httpx.Timeout(Config.DOWNLOAD_TIMEOUT, connect=Config.DOWNLOAD_CONNECT_TIMEOUT)

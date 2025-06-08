@@ -11,6 +11,7 @@ router = APIRouter(
     dependencies=[Depends(get_api_key)],
 )
 
+
 @router.post(
     "/generate_ideas",
     response_model=GenerateIdeasResponse,

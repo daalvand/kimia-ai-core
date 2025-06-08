@@ -22,75 +22,89 @@ class ErrorResponse(BaseModel):
 
 # --- Shared Enums ---
 class Language(str, Enum):
-    ENGLISH    = "english"
-    SPANISH    = "spanish"
-    FRENCH     = "french"
-    GERMAN     = "german"
-    ITALIAN    = "italian"
+    ENGLISH = "english"
+    SPANISH = "spanish"
+    FRENCH = "french"
+    GERMAN = "german"
+    ITALIAN = "italian"
     PORTUGUESE = "portuguese"
-    RUSSIAN    = "russian"
-    CHINESE    = "chinese"
-    JAPANESE   = "japanese"
-    KOREAN     = "korean"
-    ARABIC     = "arabic"
-    HINDI      = "hindi"
-    BENGALI    = "bengali"
-    TURKISH    = "turkish"
-    DUTCH      = "dutch"
-    SWEDISH    = "swedish"
-    POLISH     = "polish"
+    RUSSIAN = "russian"
+    CHINESE = "chinese"
+    JAPANESE = "japanese"
+    KOREAN = "korean"
+    ARABIC = "arabic"
+    HINDI = "hindi"
+    BENGALI = "bengali"
+    TURKISH = "turkish"
+    DUTCH = "dutch"
+    SWEDISH = "swedish"
+    POLISH = "polish"
     INDONESIAN = "indonesian"
     VIETNAMESE = "vietnamese"
-    THAI       = "thai"
-    GREEK      = "greek"
-    HEBREW     = "hebrew"
-    PERSIAN    = "persian"
+    THAI = "thai"
+    GREEK = "greek"
+    HEBREW = "hebrew"
+    PERSIAN = "persian"
+
 
 class Platform(str, Enum):
-    TWITTER   = "twitter"
-    FACEBOOK  = "facebook"
+    TWITTER = "twitter"
+    FACEBOOK = "facebook"
     INSTAGRAM = "instagram"
-    LINKEDIN  = "linkedin"
-    TIKTOK    = "tiktok"
+    LINKEDIN = "linkedin"
+    TIKTOK = "tiktok"
     PINTEREST = "pinterest"
-    YOUTUBE   = "youtube"
-    REDDIT    = "reddit"
-    BLOG      = "blog"
-    NEWSLETTER= "newsletter"
+    YOUTUBE = "youtube"
+    REDDIT = "reddit"
+    BLOG = "blog"
+    NEWSLETTER = "newsletter"
+
 
 class PostLength(str, Enum):
-    SHORT  = "short"
+    SHORT = "short"
     MEDIUM = "medium"
-    LONG   = "long"
+    LONG = "long"
 
 
 # --- Shared Models ---
 class Flags(BaseModel):
-    emojis: bool = Field(..., description="Whether the post includes emojis", example=True)
-    hashtags: bool = Field(..., description="Whether the post includes hashtags", example=False)
+    emojis: bool = Field(..., description="Whether the post includes emojis", examples=[True])
+    hashtags: bool = Field(..., description="Whether the post includes hashtags", examples=[False])
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class PostConfig(BaseModel):
-    length: PostLength = Field(..., description="The length of the post content", example=PostLength.MEDIUM)
-    flags:   Flags      = Field(..., description="Flags indicating specific post characteristics")
-    language: Language  = Field(..., description="The language of the post", example=Language.ENGLISH)
-    platform: Platform  = Field(..., description="The platform on which the post is made", example=Platform.TWITTER)
+    length: PostLength = Field(..., description="The length of the post content", examples=[PostLength.MEDIUM])
+    flags: Flags = Field(..., description="Flags indicating specific post characteristics")
+    language: Language = Field(..., description="The language of the post", examples=[Language.ENGLISH])
+    platform: Platform = Field(
+        ...,
+        description="The platform on which the post is made",
+        examples=[Platform.TWITTER],
+    )
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class Tokens(BaseModel):
-    input_tokens:  int   = Field(..., description="Number of tokens used for the input prompt", example=150)
-    output_tokens: int   = Field(..., description="Number of tokens generated in the response", example=250)
-    total_tokens:  int   = Field(..., description="Total number of tokens used (input + output)", example=400)
-    total_cost:    float = Field(..., description="Estimated cost of the request based on token usage (in USD)", example=0.0025)
+    input_tokens: int = Field(..., description="Number of tokens used for the input prompt", examples=[150])
+    output_tokens: int = Field(..., description="Number of tokens generated in the response", examples=[250])
+    total_tokens: int = Field(..., description="Total number of tokens used (input + output)", examples=[400])
+    total_cost: float = Field(
+        ...,
+        description="Estimated cost of the request based on token usage (in USD)",
+        examples=[0.0025],
+    )
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class QueryParams(BaseModel):
-    number:     int           = Field(1, ge=1, description="Number of results (min 1)", example=2)
-    user_query: str | None    = Field(None, description="User query", example="What are some eco-friendly coffee packaging ideas?")
+    number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
+    user_query: str | None = Field(
+        None,
+        description="User query",
+        examples=["What are some eco-friendly coffee packaging ideas?"],
+    )
     model_config = ConfigDict(arbitrary_types_allowed=True)
