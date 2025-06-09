@@ -15,14 +15,7 @@ class BioGenerator:
     llm = LLMClient(Config()).get_llm()
 
     @classmethod
-    def _ensure_tracker(cls):
-        if not cls.tracker:
-            cls.tracker = TokenTracker()
-
-    @classmethod
     def generate_bio(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        cls._ensure_tracker()
-
         schema = ResponseSchema(name="bios", description="List of brand bios", type="array")
         output_parser = StructuredOutputParser.from_response_schemas([schema])
         format_instructions = output_parser.get_format_instructions()

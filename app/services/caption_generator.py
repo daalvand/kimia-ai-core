@@ -30,14 +30,7 @@ class CaptionGenerator:
         )
         output_parser = StructuredOutputParser.from_response_schemas([schema])
 
-        language = input_data["post_language"]
         format_instructions = output_parser.get_format_instructions()
-        post_length = input_data["post_length"]
-        post_emojis = input_data["post_emojis"]
-        post_hashtags = input_data["post_hashtags"]
-        post_language = input_data["post_language"]
-        post_platform = input_data["post_platform"]
-
         prompt = PromptTemplate(
             input_variables=[
                 "brand_model",
@@ -67,13 +60,13 @@ class CaptionGenerator:
                     "context": input_data["context"],
                     "ideas": input_data["ideas"],
                     "refine": input_data["refine"],
-                    "post_length": post_length,
-                    "post_emojis": post_emojis,
-                    "post_hashtags": post_hashtags,
-                    "post_language": post_language,
-                    "post_platform": post_platform,
+                    "post_length": input_data["post_length"],
+                    "post_emojis": input_data["post_emojis"],
+                    "post_hashtags": input_data["post_hashtags"],
+                    "post_language": input_data["post_language"],
+                    "post_platform": input_data["post_platform"],
                     "number": input_data["number"],
-                    "target": language,
+                    "target":  input_data["post_language"],
                     "format_instructions": format_instructions,
                 }
             )
