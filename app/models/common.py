@@ -70,7 +70,6 @@ class PostLength(str, Enum):
 class Flags(BaseModel):
     emojis: bool = Field(..., description="Whether the post includes emojis", examples=[True])
     hashtags: bool = Field(..., description="Whether the post includes hashtags", examples=[False])
-
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
@@ -78,12 +77,7 @@ class PostConfig(BaseModel):
     length: PostLength = Field(..., description="The length of the post content", examples=[PostLength.MEDIUM])
     flags: Flags = Field(..., description="Flags indicating specific post characteristics")
     language: Language = Field(..., description="The language of the post", examples=[Language.ENGLISH])
-    platform: Platform = Field(
-        ...,
-        description="The platform on which the post is made",
-        examples=[Platform.TWITTER],
-    )
-
+    platform: Platform = Field(..., description="The platform on which the post is made", examples=[Platform.TWITTER])
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
@@ -92,9 +86,7 @@ class Tokens(BaseModel):
     output_tokens: int = Field(..., description="Number of tokens generated in the response", examples=[250])
     total_tokens: int = Field(..., description="Total number of tokens used (input + output)", examples=[400])
     total_cost: float = Field(
-        ...,
-        description="Estimated cost of the request based on token usage (in USD)",
-        examples=[0.0025],
+        ..., description="Estimated cost of the request based on token usage (in USD)", examples=[0.0025]
     )
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -103,8 +95,6 @@ class Tokens(BaseModel):
 class QueryParams(BaseModel):
     number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
     user_query: str | None = Field(
-        None,
-        description="User query",
-        examples=["What are some eco-friendly coffee packaging ideas?"],
+        None, description="User query", examples=["What are some eco-friendly coffee packaging ideas?"]
     )
     model_config = ConfigDict(arbitrary_types_allowed=True)

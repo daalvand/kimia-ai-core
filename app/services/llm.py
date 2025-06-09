@@ -18,15 +18,15 @@ class LLMClient:
         self.openrouter_endpoint = config.OPENROUTER_ENDPOINT
         self.model_name = config.MODEL_NAME or "gpt-4"
 
-    def get_llm(self) -> ChatOpenAI:
+    def get_llm(self, model_name: str = None, temperature: float = 0) -> ChatOpenAI:
         if self.open_router:
             return ChatOpenAI(
                 api_key=self.openrouter_api_key,
                 base_url=self.openrouter_endpoint,
-                model=self.model_name,
-                temperature=0.3,
+                model=model_name or self.model_name,
+                temperature=temperature,
             )
-        return ChatOpenAI(model="gpt-4", temperature=0)
+        return ChatOpenAI(model=model_name or self.model_name, temperature=temperature)
 
 
 class LLMService:

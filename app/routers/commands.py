@@ -22,8 +22,8 @@ from app.models.commands import (
     UserCommandRequest,
     CommandResponse,
 )
-from app.models.common import Language
 from app.services.execute_command import ExecuteCommand
+from app.utils.post_config import convert_post_config_payload
 
 router = APIRouter(
     prefix="/v1/commands",
@@ -33,14 +33,7 @@ router = APIRouter(
 
 
 def _handle_request(inputs: BaseRequest, callback: Callable):
-    inputs = inputs.model_dump()
-    post_config = inputs.pop("post_config", {})
-    flags = post_config.get("flags", {})
-    inputs["post_length"] = post_config.get("length", "original")
-    inputs["post_platform"] = post_config.get("platform", "general")
-    inputs["post_emojis"] = "include" if flags.get("emojis") else "omit"
-    inputs["post_hashtags"] = "include" if flags.get("hashtags") else "omit"
-    inputs["post_language"] = post_config.get("language", Language.ENGLISH.value)
+    inputs = convert_post_config_payload(inputs.model_dump())
     return callback(inputs)
 
 

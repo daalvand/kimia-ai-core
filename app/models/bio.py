@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, ConfigDict
 from app.models.brand_model import BrandModel
 from app.models.common import Tokens
 
+
 class BioRequest(BaseModel):
     brand_model: BrandModel
     refine: str = Field(
