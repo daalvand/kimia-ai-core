@@ -23,7 +23,7 @@ from app.models.commands import (
     CommandResponse,
 )
 from app.services.execute_command import ExecuteCommand
-from app.utils.post_config import convert_post_config_payload
+from app.utils.inputs import convert_input_post_config
 
 router = APIRouter(
     prefix="/v1/commands",
@@ -33,7 +33,7 @@ router = APIRouter(
 
 
 def _handle_request(inputs: BaseRequest, callback: Callable):
-    inputs = convert_post_config_payload(inputs.model_dump())
+    inputs = convert_input_post_config(inputs.model_dump())
     return callback(inputs)
 
 

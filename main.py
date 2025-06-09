@@ -8,6 +8,7 @@ from app.routers.commands import router as commands_router
 from app.routers.ideas import router as ideas_router
 from app.routers.bio import router as bio_router
 from app.routers.captions import router as captions_router
+from app.routers.taglines import router as taglines_router
 from app.web.home import router as home_router
 from config import Config
 
@@ -30,15 +31,11 @@ app.include_router(commands_router, prefix="/api")
 app.include_router(ideas_router, prefix="/api")
 app.include_router(bio_router, prefix="/api")
 app.include_router(captions_router, prefix="/api")
+app.include_router(taglines_router, prefix="/api")
 
 if __name__ == "__main__":
     parsed_url = urlparse(settings.BASE_URL)
     host = parsed_url.hostname
     port = parsed_url.port
 
-    uvicorn.run(
-        "main:app",
-        host=host,
-        port=port,
-        reload=settings.DEBUG,
-    )
+    uvicorn.run("main:app", host=host, port=port, reload=settings.DEBUG)

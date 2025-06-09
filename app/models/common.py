@@ -93,7 +93,7 @@ class Tokens(BaseModel):
 
 
 class QueryParams(BaseModel):
-    number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
+    number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
     user_query: str | None = Field(
         None, description="User query", examples=["What are some eco-friendly coffee packaging ideas?"]
     )

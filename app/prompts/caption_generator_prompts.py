@@ -3,6 +3,7 @@ from app.models.common import PostLength
 
 RESPONSE_SCHEMAS = [ResponseSchema(name="posts", description="A list of social media posts for given idea and topic")]
 
+# Length mapping for different post lengths
 LENGTH_MAPPING = {
     PostLength.SHORT.value: "50-100",
     PostLength.MEDIUM.value: "100-200",
@@ -11,15 +12,9 @@ LENGTH_MAPPING = {
 
 
 def get_word_count_description(length: str) -> str:
+    """Get word count description for the given length"""
     return LENGTH_MAPPING.get(length, "100-200")
 
-
-SYSTEM_PROMPT = """
-You are an assistant for question-answering tasks. Use only the retrieved context.
-If you don't know, say you don't know.
-Write the answer in 2-3 paragraphs.
-### Context: {context}
-"""
 
 CAPTION_TEMPLATE = """
 You are a expert in brand strategy and you are helping a client to create social media post for their brand. The client has provided you with the brand model, post context, post idea and the post configuration as following:

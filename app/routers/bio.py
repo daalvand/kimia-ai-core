@@ -21,6 +21,6 @@ def generate_bio(payload: BioRequest):
     """Generate brand bio for the given brand model."""
     result = BioGenerator.generate_bio(payload.model_dump())
     meta = {
-        "billing_info": result.get("billing_info", {}),
+        "billing_info": result["billing_info"],
     }
     return success_response(data=result.get("brand_bio", []), meta=meta)

@@ -42,5 +42,5 @@ class CaptionsRequest(BaseModel):
         description="List of ideas to generate captions from (must have at least one idea)",
         examples=[["🗳️ Did you know? Voting is a powerful way to shape the future."]],
     )
-    number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
+    number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
     post_config: PostConfig = Field(..., description="Configuration for the post")

@@ -103,7 +103,7 @@ class BaseRequest(BaseModel):
         examples=["Make it more conversational and friendly."],
     )
     post_config: PostConfig = Field(..., description="Additional post configuration")
-    number: int = Field(1, ge=1, description="Number of results (min 1)", examples=[2])
+    number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 

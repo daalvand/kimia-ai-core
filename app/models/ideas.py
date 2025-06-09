@@ -32,7 +32,7 @@ class IdeasRequest(BaseModel):
         description="Context generated from different sources",
         examples=["☕️ Unwind at Bean & Leaf Café with a cup of freshly brewed coffee and cozy vibes ☕️"],
     )
-    number: int = Field(1, ge=1, description="Number of ideas to generate", examples=[3])
+    number: int = Field(1, gt=0, description="Number of ideas to generate", examples=[2])
     user_query: Optional[str] = Field(
         None,
         description="User's query or prompt for idea generation",

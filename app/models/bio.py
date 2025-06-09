@@ -10,7 +10,7 @@ class BioRequest(BaseModel):
     refine: str = Field(
         None, description="Refine the prompt/idea", examples=["Please use a more playful tone and include emojis"]
     )
-    number: int = Field(..., gt=0, description="Number of bios to generate", examples=[3])
+    number: int = Field(1, gt=0, description="Number of bios to generate", examples=[2])
 
 
 class ResponseMeta(BaseModel):
