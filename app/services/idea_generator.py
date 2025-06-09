@@ -6,12 +6,12 @@ from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain.chains import create_retrieval_chain
 from langchain_core.retrievers import BaseRetriever
 
-from app.models.common import Language
 from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
 from app.utils.brand_model_formatter import render_brand_model
+from app.utils.inputs import get_language_from_input_brand_model
 from config import Config
 
 
@@ -79,9 +79,8 @@ class IdeaGenerator:
     @classmethod
     def _generate(cls, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
         brand_model = input_data.get("brand_model") or {}
-        target_audience = brand_model.get("target_audience") or {}
-        demographics = target_audience.get("demographics") or {}
-        language = demographics.get("language") or Language.ENGLISH.value
+
+        language = get_language_from_input_brand_model(input_data)
 
         schema = ResponseSchema(name="ideas", description="List of ideas", type="array")
         output_parser = StructuredOutputParser.from_response_schemas([schema])

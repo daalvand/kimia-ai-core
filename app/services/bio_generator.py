@@ -3,10 +3,10 @@ from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
 from langchain_community.callbacks import get_openai_callback
 
-from app.models.common import Language
 from app.prompts.bio_generator_prompts import BIO_TEMPLATE
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
+from app.utils.inputs import get_language_from_input_brand_model
 from config import Config
 
 
@@ -26,10 +26,8 @@ class BioGenerator:
         )
 
         brand_model = input_data.get("brand_model") or {}
-        target_audience = brand_model.get("target_audience") or {}
-        demographics = target_audience.get("demographics") or {}
-        language = demographics.get("language") or Language.ENGLISH.value
 
+        language = get_language_from_input_brand_model(input_data)
         chain = prompt | cls.llm
 
         with get_openai_callback() as cb:
