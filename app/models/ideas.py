@@ -11,6 +11,7 @@ user_query = Field(
     examples=["How can we promote our eco-friendly packaging?"],
 )
 
+
 class GenerateIdeasMeta(BaseModel):
     context: str = Field(
         ...,

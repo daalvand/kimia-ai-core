@@ -66,7 +66,7 @@ class CaptionGenerator:
                     "post_language": input_data["post_language"],
                     "post_platform": input_data["post_platform"],
                     "number": input_data["number"],
-                    "target":  input_data["post_language"],
+                    "target": input_data["post_language"],
                     "format_instructions": format_instructions,
                 }
             )

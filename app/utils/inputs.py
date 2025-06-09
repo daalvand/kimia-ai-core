@@ -13,6 +13,7 @@ def convert_input_post_config(inputs: Dict[str, Any]):
     inputs["post_language"] = post_config.get("language", Language.ENGLISH.value)
     return inputs
 
+
 def get_language_from_input_brand_model(inputs: Dict[str, Any]):
     brand_model = inputs.get("brand_model") or {}
     target_audience = brand_model.get("target_audience") or {}
