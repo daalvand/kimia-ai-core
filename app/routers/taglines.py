@@ -5,7 +5,7 @@ from app.models.taglines import GenerateTaglinesResponse, TaglinesRequest
 from app.services.tagline_generator import TaglineGenerator
 from app.utils.response import success_response
 
-router = APIRouter(prefix="/v1/taglines", tags=["taglines"], dependencies=[Depends(get_api_key)])
+router = APIRouter(prefix="/taglines", tags=["taglines"], dependencies=[Depends(get_api_key)])
 
 
 @router.post("/generate_taglines", response_model=GenerateTaglinesResponse, status_code=status.HTTP_200_OK)

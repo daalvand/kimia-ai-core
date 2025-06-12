@@ -5,18 +5,10 @@ from app.models.ideas import GenerateIdeasResponse, IdeasRequest
 from app.services.idea_generator import IdeaGenerator
 from app.utils.response import success_response
 
-router = APIRouter(
-    prefix="/v1/ideas",
-    tags=["ideas"],
-    dependencies=[Depends(get_api_key)],
-)
+router = APIRouter(prefix="/ideas", tags=["ideas"], dependencies=[Depends(get_api_key)])
 
 
-@router.post(
-    "/generate_ideas",
-    response_model=GenerateIdeasResponse,
-    status_code=status.HTTP_200_OK,
-)
+@router.post("generate_ideas", response_model=GenerateIdeasResponse, status_code=status.HTTP_200_OK)
 def generate_ideas(payload: IdeasRequest):
     result = IdeaGenerator().generate_ideas(payload.model_dump())
     meta = {

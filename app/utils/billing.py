@@ -2,6 +2,7 @@ from typing import Dict
 
 from app.models.common import Tokens
 
+
 class TokenTracker:
     """Tracks token usage and costs across multiple LLM operations"""
 

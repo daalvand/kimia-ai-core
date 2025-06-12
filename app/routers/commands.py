@@ -25,11 +25,7 @@ from app.models.commands import (
 from app.services.execute_command import ExecuteCommand
 from app.utils.inputs import convert_input_post_config
 
-router = APIRouter(
-    prefix="/v1/commands",
-    tags=["commands"],
-    dependencies=[Depends(get_api_key)],
-)
+router = APIRouter(prefix="/commands", tags=["commands"], dependencies=[Depends(get_api_key)])
 
 
 def _handle_request(inputs: BaseRequest, command: str):

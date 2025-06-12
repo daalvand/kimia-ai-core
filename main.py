@@ -27,11 +27,11 @@ register_exception_handlers(app)
 
 app.include_router(home_router)
 
-app.include_router(commands_router, prefix="/api")
-app.include_router(ideas_router, prefix="/api")
-app.include_router(bio_router, prefix="/api")
-app.include_router(captions_router, prefix="/api")
-app.include_router(taglines_router, prefix="/api")
+app.include_router(commands_router, prefix="/api/v1")
+app.include_router(ideas_router, prefix="/api/v1")
+app.include_router(bio_router, prefix="/api/v1")
+app.include_router(captions_router, prefix="/api/v1")
+app.include_router(taglines_router, prefix="/api/v1")
 
 if __name__ == "__main__":
     parsed_url = urlparse(settings.BASE_URL)

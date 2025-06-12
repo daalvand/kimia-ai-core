@@ -6,7 +6,7 @@ from app.services.caption_generator import CaptionGenerator
 from app.utils.inputs import convert_input_post_config
 from app.utils.response import success_response
 
-router = APIRouter(prefix="/v1/captions", tags=["captions"], dependencies=[Depends(get_api_key)])
+router = APIRouter(prefix="/captions", tags=["captions"], dependencies=[Depends(get_api_key)])
 
 
 @router.post("/generate_captions", response_model=GenerateCaptionsResponse, status_code=status.HTTP_200_OK)
