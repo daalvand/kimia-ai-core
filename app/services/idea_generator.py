@@ -36,7 +36,11 @@ class IdeaGenerator:
 
         proceed_knowledge_base = ""
         if knowledge_query.strip() and raw_knowledge_base:
-            retriever = self._create_knowledge_base_retriever(raw_knowledge_base)
+            metas = {
+                "brand_model_id": brand_model.get("brand_model_id"),
+                "brand_model_name": brand_model.get("brand_model_name"),
+            }
+            retriever = self._create_knowledge_base_retriever(raw_knowledge_base, metas)
             proceed_knowledge_base = self._proceed_knowledge_base(knowledge_query, retriever)
         return proceed_knowledge_base
 
@@ -49,9 +53,9 @@ class IdeaGenerator:
         return documents + landing_pages + social_media
 
     @staticmethod
-    def _create_knowledge_base_retriever(knowladge_base_data: List[str]) -> BaseRetriever:
+    def _create_knowledge_base_retriever(knowladge_base_data: List[str], metas: Dict[str, Any]) -> BaseRetriever:
         doc_gen = DocumentVectorGenerator(Config())
-        doc_gen.insert_or_fetch_documents(knowladge_base_data)
+        doc_gen.insert_or_fetch_documents(knowladge_base_data, metas)
         return doc_gen.get_retriever()
 
     def _proceed_knowledge_base(self, query: str, retriever) -> str:
