@@ -9,6 +9,7 @@ load_dotenv(basedir / ".env")
 class Config:
     BASE_URL = os.getenv("BASE_URL")
     SECRET_KEY = os.getenv("SECRET_KEY")
+    API_KEY = os.getenv("API_KEY")
     DEBUG = os.getenv("DEBUG", "false").lower() == "true"
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -18,9 +19,12 @@ class Config:
     DOCUMENT_PATH = ROOT_PATH / "documents"
 
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    OPENAI_MODEL_NAME = os.getenv("OPENAI_MODEL_NAME")
+    OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE"))
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
     OPENROUTER_ENDPOINT = os.getenv("OPENROUTER_ENDPOINT")
-    MODEL_NAME = os.getenv("MODEL_NAME")
+    OPENROUTER_MODEL_NAME = os.getenv("OPENROUTER_MODEL_NAME")
+    OPENROUTER_TEMPERATURE = float(os.getenv("OPENROUTER_TEMPERATURE"))
 
     CHROMA_USE_HTTP = os.getenv("CHROMA_USE_HTTP", "false").lower() == "true"
     CHROMA_PERSIST_DIR = ROOT_PATH / os.getenv("CHROMA_PERSIST_DIR")

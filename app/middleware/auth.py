@@ -13,7 +13,7 @@ def get_api_key(x_api_key: Optional[str] = Security(api_key_header)) -> str:
     Raises 401 if missing/invalid.
     """
     token = x_api_key
-    if token != Config.SECRET_KEY:
+    if token != Config.API_KEY:
         raise HTTPException(
             status_code=HTTP_401_UNAUTHORIZED,
             detail="Invalid or missing API key",

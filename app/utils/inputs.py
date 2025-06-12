@@ -3,7 +3,16 @@ from typing import Dict, Any
 from app.models.common import Language
 
 
-def convert_input_post_config(inputs: Dict[str, Any]):
+def convert_input_post_config(inputs: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Converts input post configuration into a standardized format.
+
+    Args:
+        inputs (Dict[str, Any]): The input data containing post configuration.
+
+    Returns:
+        Dict[str, Any]: The converted input data with standardized post configuration.
+    """
     post_config = inputs.pop("post_config", {})
     flags = post_config.get("flags", {})
     inputs["post_length"] = post_config.get("length", "original")
@@ -14,7 +23,16 @@ def convert_input_post_config(inputs: Dict[str, Any]):
     return inputs
 
 
-def get_language_from_input_brand_model(inputs: Dict[str, Any]):
+def get_language_from_input_brand_model(inputs: Dict[str, Any]) -> str:
+    """
+    Extracts the language from the input brand model.
+
+    Args:
+        inputs (Dict[str, Any]): The input data containing brand model information.
+
+    Returns:
+        str: The extracted language or default language if not found.
+    """
     brand_model = inputs.get("brand_model") or {}
     target_audience = brand_model.get("target_audience") or {}
     demographics = target_audience.get("demographics") or {}
