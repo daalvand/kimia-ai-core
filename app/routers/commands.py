@@ -1,5 +1,3 @@
-from typing import Callable
-
 from fastapi import APIRouter, Depends
 
 from app.middleware.auth import get_api_key

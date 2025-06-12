@@ -1,5 +1,3 @@
-from typing import Dict
-
 from app.models.common import Tokens
 
 

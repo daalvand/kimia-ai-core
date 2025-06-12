@@ -1,6 +1,6 @@
 import asyncio
 from pathlib import Path
-from typing import List, Tuple, Any
+from typing import List
 from urllib.parse import urlparse
 
 from langchain_core.documents import Document
