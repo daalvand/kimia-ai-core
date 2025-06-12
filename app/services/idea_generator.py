@@ -1,12 +1,12 @@
 from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain.chains import create_retrieval_chain
 from langchain_core.retrievers import BaseRetriever
 
-from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE
+from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
@@ -80,8 +80,7 @@ class IdeaGenerator:
 
         language = get_language_from_input_brand_model(input_data)
 
-        schema = ResponseSchema(name="ideas", description="List of ideas", type="array")
-        output_parser = StructuredOutputParser.from_response_schemas([schema])
+        output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         prompt = PromptTemplate(
             input_variables=[
                 "brand_model",

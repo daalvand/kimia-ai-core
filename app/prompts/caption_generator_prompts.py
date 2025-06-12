@@ -1,7 +1,9 @@
 from langchain.output_parsers import ResponseSchema
 from app.models.common import PostLength
 
-RESPONSE_SCHEMAS = [ResponseSchema(name="posts", description="A list of social media posts for given idea and topic")]
+RESPONSE_SCHEMAS = [
+    ResponseSchema(name="posts", description="A list of social media posts for given idea and topic", type="array")
+]
 
 # Length mapping for different post lengths
 LENGTH_MAPPING = {
@@ -17,24 +19,24 @@ def get_word_count_description(length: str) -> str:
 
 
 CAPTION_TEMPLATE = """
-You are a expert in brand strategy and you are helping a client to create social media post for their brand. The client has provided you with the brand model, post context, post idea and the post configuration as following:
+You’re a brand strategy expert. Using the client’s inputs below, write exactly {number} unique social media posts.
 
-# Brand Model: {brand_model}
-# Post context: {context}
-# Post Idea: {ideas}
-
+Brand Model: {brand_model}
+Context: {context}
+Idea: {ideas}
 Refinements: {refine}
-Post Configuration:
-  Length: {post_length}
-  Emojis: {post_emojis}
-  Hashtags: {post_hashtags}
-  Language: {post_language}
-  Platform: {post_platform}
 
-Please write exactly {number} different social media posts for the given post idea, ensuring that each caption explicitly incorporates elements from {context}
-Ensure that each post idea in {length} words with suitable emojis at suitable position for the brand in {target} language.
-The post should be extended version of the post idea and follow the post configuration and should use Brand profile.
-keep the post context in mind during the post captions generation.
-The client also given refine command, if it not none, please incorporate the refine command in creating post captions.
-Output Format Instructions: {format_instructions}
+Config:
+  • Length: {post_length} words ({length})
+  • Emojis: {post_emojis}
+  • Hashtags: {post_hashtags}
+  • Language: {post_language}
+  • Platform: {post_platform}
+
+Each post must:
+1. Expand on the Idea.
+2. Pull in elements from Context.
+3. Respect the Length, use suitable emojis, hashtags, and language.
+4. Follow the Brand Model and apply any Refinements.
+5. OOutput Format Instructions: {format_instructions}.
 """

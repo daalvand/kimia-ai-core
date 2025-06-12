@@ -1,12 +1,12 @@
 from typing import Any, Dict
 from langchain.prompts import PromptTemplate
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import BaseMessage
 
 from app.models.common import SuccessResponse
-from app.prompts.command_prompts import Prompts
+from app.prompts.command_prompts import Prompts, RESPONSE_SCHEMAS
 from config import Config
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
@@ -73,8 +73,7 @@ class ExecuteCommand:
         return parsed if isinstance(parsed, list) else [parsed]
 
     def _call_llm(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
-        schema = ResponseSchema(name="output", description="List of output texts", type="array")
-        parser = StructuredOutputParser.from_response_schemas([schema])
+        parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         format_instructions = parser.get_format_instructions()
         cmd_cfg = self.COMMANDS[key]
         input_type = input_data.get("type") if cmd_cfg["needs_type"] else None

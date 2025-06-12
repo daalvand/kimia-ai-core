@@ -1,6 +1,6 @@
 from langchain.output_parsers import ResponseSchema
 
-RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas")]
+RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas", type="array")]
 
 SYSTEM_PROMPT = """
 You are an assistant for question-answering tasks. Use only the retrieved context.

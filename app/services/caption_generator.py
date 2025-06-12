@@ -1,9 +1,9 @@
 from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
 
-from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE
+from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE, RESPONSE_SCHEMAS, get_word_count_description
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
 from app.utils.brand_model_formatter import render_brand_model
@@ -24,10 +24,7 @@ class CaptionGenerator:
         }
 
     def _generate(self, input_data: Dict[str, Any]) -> List[str]:
-        schema = ResponseSchema(
-            name="posts", description="A list of social media posts for given idea and topic", type="array"
-        )
-        output_parser = StructuredOutputParser.from_response_schemas([schema])
+        output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
 
         format_instructions = output_parser.get_format_instructions()
         prompt = PromptTemplate(
@@ -66,6 +63,7 @@ class CaptionGenerator:
                     "post_platform": input_data["post_platform"],
                     "number": input_data["number"],
                     "target": input_data["post_language"],
+                    "length": get_word_count_description(input_data["post_length"]),
                     "format_instructions": format_instructions,
                 }
             )

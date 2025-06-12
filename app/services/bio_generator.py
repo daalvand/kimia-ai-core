@@ -1,9 +1,9 @@
 from typing import Dict, Any
 from langchain.prompts import PromptTemplate
-from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
 
-from app.prompts.bio_generator_prompts import BIO_TEMPLATE
+from app.prompts.bio_generator_prompts import BIO_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
 from app.utils.inputs import get_language_from_input_brand_model
@@ -16,8 +16,7 @@ class BioGenerator:
         self.llm = llm or LLMClient(Config()).get_llm()
 
     def generate_bio(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        schema = ResponseSchema(name="bios", description="List of brand bios", type="array")
-        output_parser = StructuredOutputParser.from_response_schemas([schema])
+        output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         format_instructions = output_parser.get_format_instructions()
 
         prompt = PromptTemplate(
