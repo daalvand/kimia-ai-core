@@ -12,7 +12,7 @@ router = APIRouter(prefix="/v1/captions", tags=["captions"], dependencies=[Depen
 @router.post("/generate_captions", response_model=GenerateCaptionsResponse, status_code=status.HTTP_200_OK)
 def generate_captions(payload: CaptionsRequest):
     payload = convert_input_post_config(payload.model_dump())
-    result = CaptionGenerator.generate_captions(payload)
+    result = CaptionGenerator().generate_captions(payload)
     meta = {
         "context": payload.context,
         "ideas": payload.ideas,

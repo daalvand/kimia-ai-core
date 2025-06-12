@@ -11,11 +11,11 @@ from config import Config
 
 
 class BioGenerator:
-    tracker: TokenTracker = TokenTracker()
-    llm = LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+        self.tracker = tracker or TokenTracker()
+        self.llm = llm or LLMClient(Config()).get_llm()
 
-    @classmethod
-    def generate_bio(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
+    def generate_bio(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
         schema = ResponseSchema(name="bios", description="List of brand bios", type="array")
         output_parser = StructuredOutputParser.from_response_schemas([schema])
         format_instructions = output_parser.get_format_instructions()
@@ -28,7 +28,7 @@ class BioGenerator:
         brand_model = input_data.get("brand_model") or {}
 
         language = get_language_from_input_brand_model(input_data)
-        chain = prompt | cls.llm
+        chain = prompt | self.llm
 
         with get_openai_callback() as cb:
             response = chain.invoke(
@@ -41,7 +41,7 @@ class BioGenerator:
                 }
             )
 
-        cls.tracker.update(
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,
@@ -53,4 +53,4 @@ class BioGenerator:
         if not isinstance(bios, list):
             raise ValueError("Invalid bios format")
 
-        return {"brand_bio": bios, "billing_info": cls.tracker.billing_info}
+        return {"brand_bio": bios, "billing_info": self.tracker.billing_info}

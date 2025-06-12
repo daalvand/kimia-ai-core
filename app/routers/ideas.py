@@ -18,7 +18,7 @@ router = APIRouter(
     status_code=status.HTTP_200_OK,
 )
 def generate_ideas(payload: IdeasRequest):
-    result = IdeaGenerator.generate_ideas(payload.model_dump())
+    result = IdeaGenerator().generate_ideas(payload.model_dump())
     meta = {
         "context": payload.context,
         "user_query": payload.user_query,

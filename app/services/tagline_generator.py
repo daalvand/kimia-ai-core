@@ -12,20 +12,19 @@ from config import Config
 
 
 class TaglineGenerator:
-    tracker: TokenTracker = TokenTracker()
-    llm = LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+        self.tracker = tracker or TokenTracker()
+        self.llm = llm or LLMClient(Config()).get_llm()
 
-    @classmethod
-    def generate_taglines(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        response = cls._generate(input_data)
+    def generate_taglines(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        response = self._generate(input_data)
 
         return {
-            "billing_info": cls.tracker.billing_info,
+            "billing_info": self.tracker.billing_info,
             "taglines": response,
         }
 
-    @classmethod
-    def _generate(cls, input_data: Dict[str, Any]) -> List[str]:
+    def _generate(self, input_data: Dict[str, Any]) -> List[str]:
         language = input_data.get("post_language", Language.ENGLISH.value)
 
         refine = input_data.get("refine")
@@ -46,7 +45,7 @@ class TaglineGenerator:
 
         formatted_brand_model = render_brand_model(input_data.get("brand_model") or {})
         format_instructions = output_parser.get_format_instructions()
-        chain = prompt | cls.llm
+        chain = prompt | self.llm
 
         with get_openai_callback() as cb:
             response = chain.invoke(
@@ -63,7 +62,7 @@ class TaglineGenerator:
         if not isinstance(parsed.get("taglines", []), list):
             raise ValueError("Invalid response format. Expected a list of taglines.")
 
-        cls.tracker.update(
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,

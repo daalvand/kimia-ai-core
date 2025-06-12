@@ -11,20 +11,19 @@ from config import Config
 
 
 class CaptionGenerator:
-    tracker: TokenTracker = TokenTracker()
-    llm = LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+        self.tracker = tracker or TokenTracker()
+        self.llm = llm or LLMClient(Config()).get_llm()
 
-    @classmethod
-    def generate_captions(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        response = cls._generate(input_data)
+    def generate_captions(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        response = self._generate(input_data)
 
         return {
-            "billing_info": cls.tracker.billing_info,
+            "billing_info": self.tracker.billing_info,
             "captions": response,
         }
 
-    @classmethod
-    def _generate(cls, input_data: Dict[str, Any]) -> List[str]:
+    def _generate(self, input_data: Dict[str, Any]) -> List[str]:
         schema = ResponseSchema(
             name="posts", description="A list of social media posts for given idea and topic", type="array"
         )
@@ -51,7 +50,7 @@ class CaptionGenerator:
         )
 
         formatted_brand_model = render_brand_model(input_data.get("brand_model") or {})
-        chain = prompt | cls.llm
+        chain = prompt | self.llm
 
         with get_openai_callback() as cb:
             response = chain.invoke(
@@ -75,7 +74,7 @@ class CaptionGenerator:
         if not isinstance(parsed.get("posts", []), list):
             raise ValueError("Invalid response format. Expected a list of captions.")
 
-        cls.tracker.update(
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,

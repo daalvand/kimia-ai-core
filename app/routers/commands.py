@@ -34,7 +34,7 @@ router = APIRouter(
 
 def _handle_request(inputs: BaseRequest, command: str):
     inputs = convert_input_post_config(inputs.model_dump())
-    return ExecuteCommand.execute_command(command, inputs)
+    return ExecuteCommand().execute_command(command, inputs)
 
 
 @router.post("/writing", response_model=CommandResponse)

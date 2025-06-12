@@ -16,33 +16,31 @@ from config import Config
 
 
 class IdeaGenerator:
-    tracker: TokenTracker = TokenTracker()
-    llm = LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+        self.tracker = tracker or TokenTracker()
+        self.llm = llm or LLMClient(Config()).get_llm()
 
-    @classmethod
-    def generate_ideas(cls, input_data: Dict[str, Any]) -> Dict[str, Any]:
-        proceed_knowledge_base = cls._get_proceed_knowledge_base(input_data)
-        response = cls._generate(input_data, proceed_knowledge_base)
+    def generate_ideas(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        proceed_knowledge_base = self._get_proceed_knowledge_base(input_data)
+        response = self._generate(input_data, proceed_knowledge_base)
         return {
             "knowledge_base_info": proceed_knowledge_base,
-            "billing_info": cls.tracker.billing_info,
+            "billing_info": self.tracker.billing_info,
             "ideas": response,
         }
 
-    @classmethod
-    def _get_proceed_knowledge_base(cls, input_data: Dict[str, Any]) -> str:
+    def _get_proceed_knowledge_base(self, input_data: Dict[str, Any]) -> str:
         brand_model = input_data.get("brand_model") or {}
-        raw_knowledge_base = cls._get_raw_knowledge_bases(brand_model)
+        raw_knowledge_base = self._get_raw_knowledge_bases(brand_model)
         knowledge_query = input_data.get("user_query", input_data.get("context"))
 
         proceed_knowledge_base = ""
         if knowledge_query.strip() and raw_knowledge_base:
-            retriever = cls._create_knowledge_base_retriever(raw_knowledge_base)
-            proceed_knowledge_base = cls._proceed_knowledge_base(knowledge_query, retriever)
+            retriever = self._create_knowledge_base_retriever(raw_knowledge_base)
+            proceed_knowledge_base = self._proceed_knowledge_base(knowledge_query, retriever)
         return proceed_knowledge_base
 
-    @classmethod
-    def _get_raw_knowledge_bases(cls, brand_model: Dict[str, Any]) -> List[str]:
+    def _get_raw_knowledge_bases(self, brand_model: Dict[str, Any]) -> List[str]:
         knowledge_bases = brand_model.get("knowledge_base") or {}
         documents = knowledge_bases.get("documents", [])
         landing_pages = knowledge_bases.get("landing_pages", [])
@@ -51,24 +49,21 @@ class IdeaGenerator:
         return documents + landing_pages + social_media
 
     @staticmethod
-    def _create_knowledge_base_retriever(
-        knowladge_base_data: List[str],
-    ) -> BaseRetriever:
+    def _create_knowledge_base_retriever(knowladge_base_data: List[str]) -> BaseRetriever:
         doc_gen = DocumentVectorGenerator(Config())
         doc_gen.insert_or_fetch_documents(knowladge_base_data)
         return doc_gen.get_retriever()
 
-    @classmethod
-    def _proceed_knowledge_base(cls, query: str, retriever) -> str:
+    def _proceed_knowledge_base(self, query: str, retriever) -> str:
         if not query.strip():
             return ""
 
         prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{input}")])
 
-        chain = create_retrieval_chain(retriever, create_stuff_documents_chain(cls.llm, prompt))
+        chain = create_retrieval_chain(retriever, create_stuff_documents_chain(self.llm, prompt))
         with get_openai_callback() as cb:
             results = chain.invoke({"input": query})
-        cls.tracker.update(
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,
@@ -76,8 +71,7 @@ class IdeaGenerator:
         )
         return results["answer"]
 
-    @classmethod
-    def _generate(cls, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
+    def _generate(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
         brand_model = input_data.get("brand_model") or {}
 
         language = get_language_from_input_brand_model(input_data)
@@ -99,7 +93,7 @@ class IdeaGenerator:
 
         formatted_brand_model = render_brand_model(brand_model)
         format_instructions = output_parser.get_format_instructions()
-        chain = prompt | cls.llm
+        chain = prompt | self.llm
         with get_openai_callback() as cb:
             response = chain.invoke(
                 {
@@ -115,7 +109,7 @@ class IdeaGenerator:
         parsed = output_parser.parse(response.content)
         if not isinstance(parsed.get("ideas", []), list):
             raise ValueError("Invalid response format")
-        cls.tracker.update(
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,

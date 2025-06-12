@@ -19,8 +19,9 @@ class ExecuteCommand:
     Billing info is collected via TokenTracker.
     """
 
-    tracker: TokenTracker = TokenTracker()
-    llm = LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+        self.tracker = tracker or TokenTracker()
+        self.llm = llm or LLMClient(Config()).get_llm()
 
     COMMANDS = {
         "writing": {"needs_type": True},
@@ -52,14 +53,11 @@ class ExecuteCommand:
         "format_instructions",
     ]
 
-    @classmethod
-    def _build_prompt(cls, key: str, input_type: str | None) -> PromptTemplate:
+    def _build_prompt(self, key: str, input_type: str | None) -> PromptTemplate:
         template_data = Prompts.get_prompt(key)
         template = template_data[input_type] if input_type else template_data
-
-        extra_vars = cls.COMMANDS[key].get("extra_vars", [])
-
-        return PromptTemplate(input_variables=(cls.COMMON_VARS + extra_vars), template=template)
+        extra_vars = self.COMMANDS[key].get("extra_vars", [])
+        return PromptTemplate(input_variables=(self.COMMON_VARS + extra_vars), template=template)
 
     @classmethod
     def _safe_parse_response(cls, raw: BaseMessage, parser: StructuredOutputParser) -> list:
@@ -74,38 +72,28 @@ class ExecuteCommand:
 
         return parsed if isinstance(parsed, list) else [parsed]
 
-    @classmethod
-    def _call_llm(cls, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
+    def _call_llm(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
         schema = ResponseSchema(name="output", description="List of output texts", type="array")
-
         parser = StructuredOutputParser.from_response_schemas([schema])
         format_instructions = parser.get_format_instructions()
-
-        cmd_cfg = cls.COMMANDS[key]
-
+        cmd_cfg = self.COMMANDS[key]
         input_type = input_data.get("type") if cmd_cfg["needs_type"] else None
-        prompt = cls._build_prompt(key, input_type)
-
-        chain = prompt | cls.llm
-
+        prompt = self._build_prompt(key, input_type)
+        chain = prompt | self.llm
         with get_openai_callback() as cb:
             raw = chain.invoke({**input_data, "format_instructions": format_instructions})
-
-        parsed = cls._safe_parse_response(raw, parser)
-
-        cls.tracker.update(
+        parsed = self._safe_parse_response(raw, parser)
+        self.tracker.update(
             input_tokens=cb.prompt_tokens,
             output_tokens=cb.completion_tokens,
             total_tokens=cb.total_tokens,
             total_cost=cb.total_cost,
         )
-
         meta = {
             "input_text": input_data.get("text"),
-            "billing_info": cls.tracker.billing_info,
+            "billing_info": self.tracker.billing_info,
         }
         return SuccessResponse(data=parsed, meta=meta)
 
-    @classmethod
-    def execute_command(cls, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
-        return cls._call_llm(key, input_data)
+    def execute_command(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
+        return self._call_llm(key, input_data)

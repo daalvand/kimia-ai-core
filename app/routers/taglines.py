@@ -10,7 +10,7 @@ router = APIRouter(prefix="/v1/taglines", tags=["taglines"], dependencies=[Depen
 
 @router.post("/generate_taglines", response_model=GenerateTaglinesResponse, status_code=status.HTTP_200_OK)
 def generate_taglines(payload: TaglinesRequest):
-    result = TaglineGenerator.generate_taglines(payload.model_dump())
+    result = TaglineGenerator().generate_taglines(payload.model_dump())
     meta = {
         "refine": payload.refine,
         "billing_info": result["billing_info"],
