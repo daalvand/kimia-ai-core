@@ -1,5 +1,6 @@
 from typing import Dict
 
+from app.models.common import Tokens
 
 class TokenTracker:
     """Tracks token usage and costs across multiple LLM operations"""
@@ -41,20 +42,20 @@ class TokenTracker:
         self.total_cost += total_cost
 
     @property
-    def billing_info(self) -> Dict[str, float]:
+    def billing_info(self) -> Tokens:
         """
         Returns current billing information as a dict
 
         Returns:
-            Dictionary containing:
-                - input_tokens: Total prompt tokens
-                - output_tokens: Total completion tokens
-                - total_tokens: Combined total
-                - total_cost: Cumulative cost
+            Tokens: Billing information
+            - input_tokens: Total prompt tokens
+            - output_tokens: Total completion tokens
+            - total_tokens: Combined total
+            - total_cost: Cumulative cost
         """
-        return {
-            "input_tokens": self.input_tokens,
-            "output_tokens": self.output_tokens,
-            "total_tokens": self.total_tokens,
-            "total_cost": self.total_cost,
-        }
+        return Tokens(
+            input_tokens=self.input_tokens,
+            output_tokens=self.output_tokens,
+            total_tokens=self.total_tokens,
+            total_cost=self.total_cost,
+        )
