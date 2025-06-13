@@ -5,15 +5,7 @@ RESPONSE_SCHEMAS = [
 ]
 
 TAGLINE_TEMPLATE = """
-You’re a brand strategy expert. Using the client’s Brand Model and any refinements, write exactly {number} brand taglines in {target}.
-
-Brand Model: {brand_model}
-Refine Command: {refine}
-
-Each tagline should:
-1. Capture the essence of the Brand Model.
-2. Reflect any refinements.
-3. Be concise and memorable.
-
-Output Format Instructions: {format_instructions}
+You are a brand strategy expert. Use the following brand model information as your guide: {brand_model}. 
+Apply these refinements: {refine}. Write exactly {number} concise and memorable brand taglines in {language}. 
+Each tagline must capture the essence of the brand model, reflect the refinements, and adhere to these format instructions: {format_instructions}.
 """

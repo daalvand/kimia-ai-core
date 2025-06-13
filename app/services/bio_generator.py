@@ -20,7 +20,7 @@ class BioGenerator:
         format_instructions = output_parser.get_format_instructions()
 
         prompt = PromptTemplate(
-            input_variables=["brand_model", "refine", "number", "target", "format_instructions"],
+            input_variables=["brand_model", "refine", "number", "language", "format_instructions"],
             template=BIO_TEMPLATE,
         )
 
@@ -35,7 +35,7 @@ class BioGenerator:
                     "brand_model": brand_model,
                     "refine": input_data.get("refine", ""),
                     "number": input_data["number"],
-                    "target": language,
+                    "language": language,
                     "format_instructions": format_instructions,
                 }
             )

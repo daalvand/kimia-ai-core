@@ -6,7 +6,7 @@ from langchain_community.callbacks import get_openai_callback
 from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE, RESPONSE_SCHEMAS, get_word_count_description
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
-from app.utils.brand_model_formatter import render_brand_model
+from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
 
@@ -46,7 +46,9 @@ class CaptionGenerator:
             template=CAPTION_TEMPLATE,
         )
 
-        formatted_brand_model = render_brand_model(input_data.get("brand_model") or {})
+        brand_model = input_data.get("brand_model") or {}
+        formatted_brand_model = BrandModelRenderer.render_brand_model(brand_model)
+
         chain = prompt | self.llm
 
         with get_openai_callback() as cb:

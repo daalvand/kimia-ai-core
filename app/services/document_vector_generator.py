@@ -23,6 +23,9 @@ class DocumentVectorGenerator:
             chunk_overlap=config.CHUNK_OVERLAP,
         )
         self.embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
+        # self.embedding_model = HuggingFaceEmbeddings
+
+        # add tokens price and cost to output
         self.db = Chroma(
             persist_directory=str(self.persist_dir),
             embedding_function=self.embedding_model,

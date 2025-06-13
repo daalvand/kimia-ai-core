@@ -3,14 +3,9 @@ from langchain.output_parsers import ResponseSchema
 RESPONSE_SCHEMAS = [ResponseSchema(name="output", description="List of output texts", type="array")]
 
 PROMPT_PREFIX = (
-    "Output Format Instructions: {format_instructions}"
-    "Refinements: {refine}"
-    "Post Configuration:"
-    "  Length: {post_length}"
-    "  Emojis: {post_emojis}"
-    "  Hashtags: {post_hashtags}"
-    "  Language: {post_language}"
-    "  Platform: {post_platform}"
+    "Output Format Instructions: {format_instructions}. "
+    "With refinements: {refine}, the post should be {post_length} long, include emojis {post_emojis}, "
+    "include hashtags {post_hashtags}, be written in {post_language}, and target the {post_platform} platform."
 )
 
 VARIANTS_HEADER = "Generate exactly {number} distinct variations."

@@ -10,8 +10,7 @@ from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE, RES
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
-from app.utils.brand_model_formatter import render_brand_model
-from app.utils.inputs import get_language_from_input_brand_model
+from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
 
@@ -32,7 +31,7 @@ class IdeaGenerator:
     def _get_proceed_knowledge_base(self, input_data: Dict[str, Any]) -> str:
         brand_model = input_data.get("brand_model") or {}
         raw_knowledge_base = self._get_raw_knowledge_bases(brand_model)
-        knowledge_query = input_data.get("user_query", input_data.get("context"))
+        knowledge_query = input_data.get("user_query") or input_data.get("context") or ""
 
         proceed_knowledge_base = ""
         if knowledge_query.strip() and raw_knowledge_base:
@@ -78,8 +77,6 @@ class IdeaGenerator:
     def _generate(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
         brand_model = input_data.get("brand_model") or {}
 
-        language = get_language_from_input_brand_model(input_data)
-
         output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         prompt = PromptTemplate(
             input_variables=[
@@ -88,13 +85,14 @@ class IdeaGenerator:
                 "knowledge_base_info",
                 "refine",
                 "number",
-                "target",
+                "language",
+                "platform",
                 "format_instructions",
             ],
             template=IDEA_TEMPLATE,
         )
 
-        formatted_brand_model = render_brand_model(brand_model)
+        formatted_brand_model = BrandModelRenderer.render_brand_model(brand_model)
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.llm
         with get_openai_callback() as cb:
@@ -105,7 +103,8 @@ class IdeaGenerator:
                     "refine": input_data["refine"],
                     "number": input_data["number"],
                     "brand_model": formatted_brand_model,
-                    "target": language,
+                    "language": input_data["post_language"],
+                    "platform": input_data["post_platform"],
                     "format_instructions": format_instructions,
                 }
             )

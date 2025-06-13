@@ -1,7 +1,7 @@
 from typing import List
 from pydantic import BaseModel, Field
 from app.models.brand_model import BrandModel
-from app.models.common import Tokens
+from app.models.common import Tokens, PostConfig
 from typing import Optional
 
 
@@ -39,6 +39,7 @@ class IdeasRequest(BaseModel):
         description="Context generated from different sources",
         examples=["☕️ Unwind at Bean & Leaf Café with a cup of freshly brewed coffee and cozy vibes ☕️"],
     )
+    post_config: PostConfig
     number: int = Field(1, gt=0, description="Number of ideas to generate", examples=[2])
     user_query: Optional[str] = user_query
     refine: Optional[str] = Field(

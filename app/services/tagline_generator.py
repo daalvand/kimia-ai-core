@@ -7,7 +7,7 @@ from app.models.common import Language
 from app.prompts.tagline_generator_prompts import TAGLINE_TEMPLATE
 from app.services.llm import LLMClient
 from app.utils.billing import TokenTracker
-from app.utils.brand_model_formatter import render_brand_model
+from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
 
@@ -37,13 +37,13 @@ class TaglineGenerator:
                 "brand_model",
                 "refine",
                 "number",
-                "target",
+                "language",
                 "format_instructions",
             ],
             template=TAGLINE_TEMPLATE,
         )
 
-        formatted_brand_model = render_brand_model(input_data.get("brand_model") or {})
+        formatted_brand_model = BrandModelRenderer.render_brand_model(input_data.get("brand_model") or {})
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.llm
 
@@ -53,7 +53,7 @@ class TaglineGenerator:
                     "brand_model": formatted_brand_model,
                     "refine": refine,
                     "number": input_data["number"],
-                    "target": language,
+                    "language": language,
                     "format_instructions": format_instructions,
                 }
             )

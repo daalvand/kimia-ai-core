@@ -123,7 +123,7 @@ class AudienceDemographics(BaseModel):
     language: Optional[List[Language]] = Field(
         None,
         description="Languages spoken",
-        examples=[[Language.ENGLISH.value, Language.FRENCH.value]],
+        examples=[[Language.ENGLISH.value]],
     )
     income_class: Optional[List[str]] = Field(
         None,
@@ -167,9 +167,7 @@ class AudienceBehavioral(BaseModel):
     buying_frequency: Optional[List[str]] = Field(
         None, description="Buying frequency", examples=[["weekly", "quarterly"]]
     )
-    brand_loyalty: Optional[List[str]] = Field(
-        None, description="Brand loyalty", examples=[["very loyal", "not loyal"]]
-    )
+    brand_loyalty: Optional[List[str]] = Field(None, description="Brand loyalty", examples=[["very loyal"]])
     shopping_preferences: Optional[List[str]] = Field(
         None, description="Shopping channels", examples=[["online", "mobile app"]]
     )

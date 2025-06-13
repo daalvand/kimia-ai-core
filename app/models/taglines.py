@@ -26,4 +26,3 @@ class TaglinesRequest(BaseModel):
         examples=["Focus on sustainability and creativity"],
     )
     number: int = Field(1, gt=0, description="Number of taglines to generate", examples=[2])
-    post_language: Language = Field(Language.ENGLISH, description="Language of the taglines")

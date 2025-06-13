@@ -10,12 +10,11 @@ Write the answer in 2-3 paragraphs.
 """
 
 IDEA_TEMPLATE = """
-You are an expert in brand strategy. Given:
-# Brand Model: {brand_model}
-# Context: {context}
-# Knowledge Base: {knowledge_base_info}
-# Refine: {refine}
-# Target Language: {target}
-# Output Format Instructions: {format_instructions}
-Generate exactly {number} social post ideas as plain strings.
+You are an expert in brand strategy. Given the brand model description in sentences: {brand_model}.
+Here is the context: {context}. Use these refinements: {refine}.
+Refer to the knowledge base: {knowledge_base_info}.
+The ideas should be written in {language} and target the {platform} platform.
+Each idea should be a concise, general statement of no more than one sentence. Each idea must start with exactly one emoji at the beginning and include no hashtags.
+The output must follow these format instructions: {format_instructions}.
+Generate exactly {number} social post ideas as plain strings with no additional commentary.
 """
