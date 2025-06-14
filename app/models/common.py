@@ -68,16 +68,16 @@ class PostLength(str, Enum):
 
 # --- Shared Models ---
 class Flags(BaseModel):
-    emojis: bool = Field(..., description="Whether the post includes emojis", examples=[True])
-    hashtags: bool = Field(..., description="Whether the post includes hashtags", examples=[False])
+    emojis: bool = Field(False, description="Whether the post includes emojis", examples=[True])
+    hashtags: bool = Field(False, description="Whether the post includes hashtags", examples=[False])
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class PostConfig(BaseModel):
-    length: PostLength = Field(..., description="The length of the post content", examples=[PostLength.MEDIUM])
-    flags: Flags = Field(..., description="Flags indicating specific post characteristics")
-    language: Language = Field(..., description="The language of the post", examples=[Language.ENGLISH])
-    platform: Platform = Field(..., description="The platform on which the post is made", examples=[Platform.TWITTER])
+    length: PostLength = Field(PostLength.MEDIUM, description="The length of the post content", examples=[PostLength.MEDIUM])
+    flags: Flags = Field(description="Flags indicating specific post characteristics")
+    language: Language = Field(Language.ENGLISH, description="The language of the post", examples=[Language.ENGLISH])
+    platform: Platform = Field(Platform.TWITTER, description="The platform on which the post is made", examples=[Platform.TWITTER])
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
