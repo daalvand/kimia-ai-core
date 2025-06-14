@@ -4,8 +4,8 @@ RESPONSE_SCHEMAS = [ResponseSchema(name="output", description="List of output te
 
 PROMPT_PREFIX = (
     "Output Format Instructions: {format_instructions}. "
-    "With refinements: {refine}, the post should be {post_length} long, include emojis {post_emojis}, "
-    "include hashtags {post_hashtags}, be written in {post_language}, and target the {post_platform} platform."
+    "With refinements: {refine}, the post should be {post_length} long, emojis should be {post_emojis}, "
+    "the post should {post_emojis} emojis, and should {post_hashtags} hashtags, and target {post_platform} platform."
 )
 
 VARIANTS_HEADER = "Generate exactly {number} distinct variations."

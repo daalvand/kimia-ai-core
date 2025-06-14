@@ -39,7 +39,7 @@ class IdeasRequest(BaseModel):
         description="Context generated from different sources",
         examples=["☕️ Unwind at Bean & Leaf Café with a cup of freshly brewed coffee and cozy vibes ☕️"],
     )
-    post_config: PostConfig
+    post_config: PostConfig = Field(None, description="Configuration for the post")
     number: int = Field(1, gt=0, description="Number of ideas to generate", examples=[2])
     user_query: Optional[str] = user_query
     refine: Optional[str] = Field(

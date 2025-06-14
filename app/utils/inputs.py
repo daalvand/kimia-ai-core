@@ -1,6 +1,6 @@
 from typing import Dict, Any
 
-from app.models.common import Language
+from app.models.common import Language, PostLength, Platform
 
 
 def convert_input_post_config(inputs: Dict[str, Any]) -> Dict[str, Any]:
@@ -13,13 +13,13 @@ def convert_input_post_config(inputs: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: The converted input data with standardized post configuration.
     """
-    post_config = inputs.pop("post_config", {})
+    post_config = inputs.pop("post_config") or {}
     flags = post_config.get("flags", {})
-    inputs["post_length"] = post_config.get("length", "original")
-    inputs["post_platform"] = post_config.get("platform", "general")
-    inputs["post_emojis"] = "include" if flags.get("emojis") else "omit"
-    inputs["post_hashtags"] = "include" if flags.get("hashtags") else "omit"
-    inputs["post_language"] = post_config.get("language", Language.ENGLISH.value)
+    inputs["post_length"] = (post_config.get("length") or PostLength.MEDIUM).value
+    inputs["post_platform"] = (post_config.get("platform") or Platform.BLOG).value
+    inputs["post_emojis"] = "included" if flags.get("emojis") else "not included"
+    inputs["post_hashtags"] = "included" if flags.get("hashtags") else "not included"
+    inputs["post_language"] = (post_config.get("language") or Language.ENGLISH).value
     return inputs
 
 
