@@ -78,6 +78,9 @@ class ExecuteCommand:
         cmd_cfg = self.COMMANDS[key]
         input_type = input_data.get("type") if cmd_cfg["needs_type"] else None
         prompt = self._build_prompt(key, input_type)
+
+        print(prompt.format(**input_data, format_instructions=format_instructions))
+
         chain = prompt | self.llm
         with get_openai_callback() as cb:
             raw = chain.invoke({**input_data, "format_instructions": format_instructions})

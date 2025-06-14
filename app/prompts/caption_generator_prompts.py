@@ -19,8 +19,11 @@ def get_word_count_description(length: str) -> str:
 
 
 CAPTION_TEMPLATE = """
-You are a brand strategy expert. Use the following brand model description to guide your writing: {brand_model}. Consider this context as the foundation for each post: {context}. The ideas below were created based on that context: {ideas}. Apply these refinements where indicated: {refine}. 
-Each post must be {post_length} with exactly exactly words long ({length}), the post should {post_emojis} emojis, and should {post_hashtags} hashtags, an the post be written in {post_language}, and target the {post_platform} platform. 
-Generate exactly {number} unique social media posts. For each post, expand on the idea, integrate elements from the context, honor the brand model and refinements.
-Follow these output format instructions: {format_instructions}, output should be array of strings with no extra commentary.
+You are a brand strategy expert. Use the following brand model description to guide your writing: {brand_model}. 
+Consider this context as the foundation for each post: {context}. The ideas below were created based on that context: {ideas}. 
+Apply these refinements where indicated: {refine}. 
+Each post must be {post_length} words long ({length}). 
+The post should {post_emojis} emojis, {post_hashtags} hashtags, be written in {post_language}, and target the {post_platform} platform. 
+Generate exactly {number} unique social media posts. For each post, expand on the idea, integrate elements from the context, and honor the brand model and refinements. 
+Follow these output format instructions: {format_instructions}. Output should be an array of strings with no extra commentary.
 """
