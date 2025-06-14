@@ -1,41 +1,31 @@
-# Use Python 3.12 slim image as base
-FROM python:3.12-slim
+### 1st stage: Build dependencies
+FROM python:3.12-slim AS builder
 
-# Set working directory
+ENV http_proxy=http://host.docker.internal:10808
+ENV https_proxy=http://host.docker.internal:10808
+
 WORKDIR /app
 
-# Install only essential system dependencies
-RUN apt-get update && apt-get upgrade -y && apt-get install -y \
-    tesseract-ocr \
-    tesseract-ocr-eng \
-    libgl1-mesa-glx \
-    libglib2.0-0 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr tesseract-ocr-eng libgl1-mesa-glx && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first for better caching
 COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
-# Install Python dependencies
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+### 2nd stage: Final runtime image
+FROM python:3.12-slim
 
-# Copy application code
+WORKDIR /app
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
 COPY . .
 
-# Create necessary directories
-RUN mkdir -p /app/storage /app/database/chroma_db /app/documents
+RUN mkdir -p storage/documents database/chroma_db
 
-# Set environment variables
-ENV PYTHONPATH=/app
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app PYTHONUNBUFFERED=1
 
-# Expose port
-EXPOSE 8000
+EXPOSE 7771
 
-# Health check (using Python instead of curl)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8000/docs')" || exit 1
-
-# Run the application
-CMD ["python", "main.py"] 
+CMD ["gunicorn", "main:app", "-k", "uvicorn.workers.UvicornWorker", "-b", "0.0.0.0:7771", "--workers", "4", "--threads", "2"]

@@ -4,11 +4,9 @@
 
 # Python
 __pycache__
-*.pyc
 *.pyo
 *.pyd
 .Python
-env
 pip-log.txt
 pip-delete-this-directory.txt
 .tox
@@ -19,14 +17,12 @@ nosetests.xml
 coverage.xml
 *.cover
 *.log
-.git
 .mypy_cache
 .pytest_cache
 .hypothesis
 
 # Virtual environments
 venv/
-env/
 ENV/
 env.bak/
 venv.bak/
@@ -53,13 +49,7 @@ docker-compose.yml
 .dockerignore
 
 # Documentation
-README.md
 *.md
-
-# Environment files (except example)
-.env
-.env.local
-.env.*.local
 
 # Temporary files
 *.tmp
@@ -70,7 +60,4 @@ database/*.sqlite
 database/chroma_db/
 
 # Storage (will be mounted as volumes)
-storage/
-
-# Documents (will be mounted as volumes)
-documents/ 
+storage/documents
