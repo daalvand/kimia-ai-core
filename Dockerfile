@@ -2,8 +2,9 @@
 FROM python:3.12-slim AS build-stage
 
 # Route all container HTTP/HTTPS traffic through the specified proxy server.
-ENV http_proxy=http://host.docker.internal:10808
-ENV https_proxy=http://host.docker.internal:10808
+ARG http_proxy
+ENV http_proxy=${http_proxy}
+ENV https_proxy=${http_proxy}
 
 # Set the working directory inside the container
 WORKDIR /app
@@ -37,7 +38,7 @@ RUN mkdir -p storage/documents database/chroma_db
 
 # Environment variables
 ENV PYTHONPATH=/app 
-PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1
 
 # Expose port
 EXPOSE 7771

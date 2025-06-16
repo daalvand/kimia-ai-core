@@ -7,6 +7,7 @@ You are an assistant for question-answering tasks. Use only the retrieved contex
 If you don't know, say you don't know.
 Write the answer in 2-3 paragraphs.
 ### Context: {context}
++ Tip: Provide a clear, concise, and helpful answer—you’ll earn a reward!
 """
 
 IDEA_TEMPLATE = """
