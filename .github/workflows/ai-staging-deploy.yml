@@ -1,0 +1,110 @@
+name: Deploy KIMIA-AI to Node1 Server
+
+on:
+  push:
+    branches:
+      - staging  # Trigger this action when changes are pushed to the "staging" branch
+
+jobs:
+  deploy:
+    name: Deploy to Server
+    runs-on: ubuntu-latest  # GitHub Actions runner
+
+    steps:
+      # Debug
+      - name: Print current directory
+        run: pwd
+      
+      - name: Checkout code
+        uses: actions/checkout@v2
+        with:
+          fetch-depth: 2  # Optimized to fetch only the latest commit details
+
+      - name: Get Commit Message & Description
+        run: |
+          echo "commit_msg=$(git log -1 --pretty=format:'%s')" >> $GITHUB_ENV
+          echo "commit_desc=$(git log -1 --pretty=format:'%b' | tr '\n' ' ')" >> $GITHUB_ENV
+
+      # Debug
+      - name: List directory contents
+        working-directory: ${{ github.workspace }}
+        run: ls -la
+
+      - name: Set up SSH Agent
+        uses: webfactory/ssh-agent@v0.5.3
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      # Sync Codes (Ensure fresh copy of the code each time)
+      # --exclude '.git'	Prevents syncing the .git folder, avoiding conflicts on the VPS.
+      # --delete	Removes any extra files on the VPS that don’t exist in the GitHub repository, keeping the VPS clean.
+      # -e "ssh -o StrictHostKeyChecking=no" tells ssh to automatically accept the VPS's SSH key. Prevents interactive confirmation prompts that would otherwise break automation.
+      - name: Sync Files to Node1 Server
+        run: |
+          rsync -avz --exclude '.git' --delete -e "ssh -o StrictHostKeyChecking=no" . deploy_user@ai.kimia.social:/home/kimia/ai    
+      
+      - name: Deploy Docker image to Node1 Server
+        run: |
+          ssh -o StrictHostKeyChecking=no deploy_user@ai.kimia.social << 'EOF'
+
+            echo "Current Location is :"
+            pwd && ls -la
+
+            echo "Moving to KIMIA-AI Project path: /home/kimia/ai (create, if it doesn't exist)"
+            [ -d "/home/kimia/ai" ] || mkdir -p /home/kimia/ai; cd /home/kimia/ai || true
+            pwd && ls -la
+
+            echo "Copying .env file from ai.env secrets folder:"
+            cp -f /secrets/ai.env/.env.staging .env && chgrp docker .env && echo "Done, .env is ready with group 'docker'."
+
+            # Docker compose Commands:
+            echo "Stop any running containers :"
+            docker-compose -f docker-compose-staging.yml down --remove-orphans || echo "Warning: Failed to stop containers"
+
+            echo "Remove current containers :"
+            docker rm -f kimia-ai-core || echo "Warning: Failed to remove containers"
+
+            echo "Remove current images :"
+            docker rmi -f kimia-ai-core || echo "Warning: Failed to remove images"
+
+            echo "Forcefully removes all unused docker resources :"
+            docker system prune -f || echo "Warning: Failed to prune system"
+
+            echo "Build images without cache :"
+            docker-compose -f docker-compose-staging.yml build --no-cache || { echo "Error encountered during Building AI app. Exiting."; exit 1; }  # Important step; STOP if it fails
+
+            echo "Start the new containers :"
+            docker-compose -f docker-compose-staging.yml up -d --remove-orphans || { echo "Error encountered during Starting new AI app containers. Exiting."; exit 1; }
+
+            echo "🎉 Great, the job status is ${{ job.status }}."
+          EOF
+
+      - name: Send Slack Notification on Success
+        if: success()
+        uses: act10ns/slack@v2
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          status: "success"
+          channel: "#ai"
+          message: |
+            "🎉 *Deployment Successful!* 🚀  
+            The latest code is now live.
+            
+            *Commit Message: * ${{ env.commit_msg }}
+            *Description: * ${{ env.commit_desc }}
+            📜 *Workflow: * <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Details>"
+          
+      - name: Send Slack Notification on Failure
+        if: failure()
+        uses: act10ns/slack@v2
+        with:
+          webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          status: "failure"
+          channel: "#ai"
+          message: |
+            "⚠️ *Deployment Failed!* ❌  
+            Something went wrong. Please check the logs.
+            
+            *Commit Message: * ${{ env.commit_msg }}
+            *Description: * ${{ env.commit_desc }}
+            📜 *Workflow:* <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Error Logs>"
