@@ -17,4 +17,4 @@ services:
 networks:
   caddy_network:
     external: true                         # Makes Docker use an existing network! (automatically connect services created in different docker-compose.yml)
-    name: kimia_caddy_network              # Makes sure it uses the same network name!
+    name: kimia_caddy_network              # Makes sure it uses the same network name.
