@@ -95,16 +95,6 @@ class IdeaGenerator:
         formatted_brand_model = BrandModelRenderer.render_brand_model(brand_model)
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.llm
-        print(prompt.format_prompt(**{
-            "context": input_data["context"],
-            "knowledge_base_info": knowledge_info,
-            "refine": input_data["refine"],
-            "number": input_data["number"],
-            "brand_model": formatted_brand_model,
-            "language": input_data["post_language"],
-            "platform": input_data["post_platform"],
-            "format_instructions": format_instructions,
-        }))
 
         with get_openai_callback() as cb:
             response = chain.invoke(

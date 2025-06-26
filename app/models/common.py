@@ -74,10 +74,14 @@ class Flags(BaseModel):
 
 
 class PostConfig(BaseModel):
-    length: PostLength = Field(PostLength.MEDIUM, description="The length of the post content", examples=[PostLength.MEDIUM])
+    length: PostLength = Field(
+        PostLength.MEDIUM, description="The length of the post content", examples=[PostLength.MEDIUM]
+    )
     flags: Flags = Field(description="Flags indicating specific post characteristics")
     language: Language = Field(Language.ENGLISH, description="The language of the post", examples=[Language.ENGLISH])
-    platform: Platform = Field(Platform.TWITTER, description="The platform on which the post is made", examples=[Platform.TWITTER])
+    platform: Platform = Field(
+        Platform.TWITTER, description="The platform on which the post is made", examples=[Platform.TWITTER]
+    )
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 

@@ -43,7 +43,7 @@ class IdeasRequest(BaseModel):
     number: int = Field(1, gt=0, description="Number of ideas to generate", examples=[2])
     user_query: Optional[str] = user_query
     refine: Optional[str] = Field(
-        ...,
+        None,
         description="Refinement text to adjust the generated ideas",
         examples=["Focus more on social media channels"],
     )
