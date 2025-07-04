@@ -72,7 +72,10 @@ class IdeaGenerator:
             total_tokens=cb.total_tokens,
             total_cost=cb.total_cost,
         )
-        return results["answer"]
+        answer = results["answer"].strip()
+        if "The context does not provide information" in answer:
+            return ""
+        return answer
 
     def _generate(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
         brand_model = input_data.get("brand_model") or {}

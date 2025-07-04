@@ -4,8 +4,8 @@ RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas", ty
 
 SYSTEM_PROMPT = """
 You are an assistant for question-answering tasks. Use only the retrieved context.
-If you don't know, say you don't know.
-Write the answer in 2-3 paragraphs.
+If the context doesn’t contain an answer, output exactly an empty string (no spaces, no punctuation).
+Otherwise, write the answer in 2–3 paragraphs.
 ### Context: {context}
 + Tip: Provide a clear, concise, and helpful answer—you’ll earn a reward!
 """
