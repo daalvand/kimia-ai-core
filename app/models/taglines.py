@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 from app.models.brand_model import BrandModel
 from app.models.common import Tokens
 
+
 class GenerateTaglinesMeta(BaseModel):
     refine: str = Field(
         None,
@@ -11,9 +12,11 @@ class GenerateTaglinesMeta(BaseModel):
     )
     billing_info: Tokens
 
+
 class GenerateTaglinesResponse(BaseModel):
     meta: GenerateTaglinesMeta
     data: List[str] = Field(..., description="List of generated taglines")
+
 
 class TaglinesRequest(BaseModel):
     brand_model: Optional[BrandModel] = Field(None, description="Brand Model")

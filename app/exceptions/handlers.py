@@ -1,8 +1,17 @@
-from fastapi import Request, HTTPException
+import logging
+import traceback
+
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
+from starlette.requests import Request
 
 from app.models.common import ErrorResponse
+
+from config import Config
+
+settings = Config()
+logger = logging.getLogger("uvicorn.error")
 
 
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
@@ -20,7 +29,24 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 
 async def generic_exception_handler(request: Request, exc: Exception):
+    tb_lines = traceback.format_exception(type(exc), exc, exc.__traceback__)
+    logger.error(
+        "\n".join(
+            [
+                "=== Unhandled Exception ===",
+                f"URL:    {request.url}",
+                f"Method: {request.method}",
+                f"Error:  {exc.__class__.__name__}: {exc}",
+                "Traceback:",
+                *tb_lines,
+                "===========================",
+            ]
+        )
+    )
     payload = ErrorResponse(message="Internal server error", errors={}, code=500).model_dump()
+    if settings.DEBUG:
+        cleaned = [line.strip("\n") for line in tb_lines if line.strip()]
+        payload["debug"] = {"type": exc.__class__.__name__, "detail": str(exc), "traceback_lines": cleaned[:10]}
     return JSONResponse(status_code=500, content=payload)
 
 
