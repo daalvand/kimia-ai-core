@@ -41,8 +41,8 @@ jobs:
       # -e "ssh -o StrictHostKeyChecking=no" tells ssh to automatically accept the VPS's SSH key. Prevents interactive confirmation prompts that would otherwise break automation.
       - name: Sync Files to Node1 Server
         run: |
-          rsync -avz --exclude '.git' --delete -e "ssh -o StrictHostKeyChecking=no" . deploy_user@ai.kimia.social:/home/kimia/ai    
-      
+          rsync -avz --exclude '.git' --exclude 'database/chroma_db' --delete -e "ssh -o StrictHostKeyChecking=no" . deploy_user@ai.kimia.social:/home/kimia/ai
+
       - name: Deploy Docker image to Node1 Server
         run: |
           ssh -o StrictHostKeyChecking=no deploy_user@ai.kimia.social << 'EOF'
