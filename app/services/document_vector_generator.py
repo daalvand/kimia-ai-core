@@ -60,18 +60,23 @@ class DocumentVectorGenerator:
     def _add_new_documents(self, new_paths: List[str], meta: Dict[str, Any], hashes: Dict[str, str]) -> None:
         loaded_docs = DocumentLoader.load(input_docs=new_paths)
         chunks: List[Document] = []
-
-        for doc, path in zip(loaded_docs, new_paths):
-            doc_id = hashes[path]
-            raw_text = doc.page_content.strip()
-            (self.persist_dir / f"{doc_id}.txt").write_text(raw_text, encoding="utf-8")
-
-            for chunk in self.text_splitter.split_documents([doc]):
-                chunk.metadata = {"source": path, **meta}
-                chunks.append(chunk)
-
-        if chunks:
-            self.db.add_documents(chunks)
+        created_files: List[Path] = []
+        try:
+            for doc, path in zip(loaded_docs, new_paths):
+                doc_id = hashes[path]
+                out = self.persist_dir / f"{doc_id}.txt"
+                out.write_text(doc.page_content.strip(), encoding="utf-8")
+                created_files.append(out)
+                for chunk in self.text_splitter.split_documents([doc]):
+                    chunk.metadata = {"source": path, **meta}
+                    chunks.append(chunk)
+            if chunks:
+                self.db.add_documents(chunks)
+        except:
+            for f in created_files:
+                if f.exists():
+                    f.unlink()
+            raise
 
     def _merge_and_update_meta(self, doc_list: List[str], meta: Dict[str, Any]) -> None:
         for path in doc_list:

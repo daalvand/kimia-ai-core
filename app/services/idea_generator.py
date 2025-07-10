@@ -45,9 +45,9 @@ class IdeaGenerator:
 
     def _get_raw_knowledge_bases(self, brand_model: Dict[str, Any]) -> List[str]:
         knowledge_bases = brand_model.get("knowledge_base") or {}
-        documents = knowledge_bases.get("documents", [])
-        landing_pages = knowledge_bases.get("landing_pages", [])
-        social_media = knowledge_bases.get("social_media", [])
+        documents = knowledge_bases.get("documents") or []
+        landing_pages = knowledge_bases.get("landing_pages") or []
+        social_media = knowledge_bases.get("social_media") or []
 
         return documents + landing_pages + social_media
 
