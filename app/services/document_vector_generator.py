@@ -45,8 +45,6 @@ class DocumentVectorGenerator:
         if meta:
             self._merge_and_update_meta(doc_list, meta)
 
-        return self
-
     def get_retriever(self, k: int = 4) -> BaseRetriever:
         filters = {"source": self.last_doc_list} if self.last_doc_list else None
         return self.db.as_retriever(search_kwargs={"k": k}, filter=filters)
