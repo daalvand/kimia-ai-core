@@ -18,6 +18,7 @@ class Config:
     STORAGE_PATH = ROOT_PATH / "storage"
     DOCUMENT_PATH = ROOT_PATH / "documents"
 
+    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     OPENAI_MODEL_NAME = os.getenv("OPENAI_MODEL_NAME")
     OPENAI_TEMPERATURE = float(os.getenv("OPENAI_TEMPERATURE"))
@@ -41,6 +42,8 @@ class Config:
     CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 500))
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
     EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+    EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "openai")
+    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
 
     MAX_DOWNLOAD_SIZE = int(os.getenv("MAX_DOWNLOAD_SIZE", 100 * 1024 * 1024))
     DOWNLOAD_TIMEOUT = float(os.getenv("DOWNLOAD_TIMEOUT", 20.0))

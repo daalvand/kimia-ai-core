@@ -1,4 +1,5 @@
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import ChatOpenAI
+from app.services.embedding_factory import get_embedding_model
 from config import Config
 
 
@@ -19,9 +20,10 @@ class LLMClient:
         self.openrouter_endpoint = config.OPENROUTER_ENDPOINT
         self.openrouter_model_name = config.OPENROUTER_MODEL_NAME
         self.openrouter_temperature = config.OPENROUTER_TEMPERATURE
+        self.llm_provider = config.LLM_PROVIDER
 
-    def get_llm(self, model_name: str = None, temperature: float = None, is_open_router: bool = False) -> ChatOpenAI:
-        if is_open_router:
+    def get_llm(self, model_name: str = None, temperature: float = None) -> ChatOpenAI:
+        if self.llm_provider == 'openrouter':
             return ChatOpenAI(
                 api_key=self.openrouter_api_key,
                 base_url=self.openrouter_endpoint,
@@ -39,7 +41,7 @@ class LLMService:
     def __init__(self, config: Config):
         client = LLMClient(config)
         self.llm = client.get_llm()
-        self.emb = OpenAIEmbeddings()
+        self.emb = get_embedding_model(config)
 
     def embed(self, texts):
         return self.emb.embed_documents(texts)

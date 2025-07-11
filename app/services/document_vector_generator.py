@@ -11,6 +11,7 @@ from langchain_core.retrievers import BaseRetriever
 
 from app.services.document_loader import DocumentLoader
 from config import Config
+from app.services.embedding_factory import get_embedding_model
 
 
 class DocumentVectorGenerator:
@@ -22,7 +23,7 @@ class DocumentVectorGenerator:
             chunk_size=config.CHUNK_SIZE,
             chunk_overlap=config.CHUNK_OVERLAP,
         )
-        self.embedding_model = OpenAIEmbeddings(model=config.EMBEDDING_MODEL)
+        self.embedding_model = get_embedding_model(config)
         # self.embedding_model = HuggingFaceEmbeddings
 
         # add tokens price and cost to output
