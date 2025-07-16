@@ -4,14 +4,13 @@ from pathlib import Path
 from typing import List, Dict, Optional, Any
 
 from langchain_chroma import Chroma
-from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 
 from app.services.document_loader import DocumentLoader
 from config import Config
-from app.services.embedding_factory import get_embedding_model
+from app.services.embedding_factory import EmbeddingFactory
 
 
 class DocumentVectorGenerator:
@@ -23,8 +22,7 @@ class DocumentVectorGenerator:
             chunk_size=config.CHUNK_SIZE,
             chunk_overlap=config.CHUNK_OVERLAP,
         )
-        self.embedding_model = get_embedding_model(config)
-        # self.embedding_model = HuggingFaceEmbeddings
+        self.embedding_model = EmbeddingFactory.get(config.EMBEDDING_MODEL)
 
         # add tokens price and cost to output
         self.db = Chroma(
