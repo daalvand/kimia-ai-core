@@ -18,6 +18,7 @@ langchain-community~=0.3.24
 langchain-huggingface~=0.3.0
 langchain-core~=0.3.63
 langchain-text-splitters~=0.3.8
+sentence-transformers~=5.0.0
 starlette~=0.45.3
 uvicorn~=0.34.3
 python-dotenv~=1.1.0
