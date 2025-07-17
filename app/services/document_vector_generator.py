@@ -49,7 +49,8 @@ class DocumentVectorGenerator:
         return self.db.as_retriever(search_kwargs={"k": k}, filter=filters)
 
     def _compute_hashes(self, paths: List[str]) -> Dict[str, str]:
-        return {p: hashlib.md5(p.encode()).hexdigest() for p in paths}
+        model_name = self.embedding_model.model_name
+        return {p: hashlib.md5(f"{model_name}:{p}".encode()).hexdigest() for p in paths}
 
     def _identify_new_paths(self, hashes: Dict[str, str]) -> List[str]:
         return [path for path, doc_id in hashes.items() if not (self.persist_dir / f"{doc_id}.txt").exists()]
