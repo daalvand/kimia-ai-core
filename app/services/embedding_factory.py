@@ -16,6 +16,7 @@ class EmbeddingFactory:
         if provider == "openai":
             return OpenAIEmbeddings(model=model)
         if provider == "huggingface":
+            # noinspection Pydantic,PyArgumentList
             return HuggingFaceEmbeddings(model_name=model, model_kwargs={"device": "cpu"})
         raise ValueError(f"Unknown provider for model: {model}")
 

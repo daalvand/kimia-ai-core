@@ -1,0 +1,21 @@
+services:
+  ai_app:
+    image: kimia-ai-core
+    container_name: kimia-ai-core
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./storage:/app/storage
+      - ./database:/app/database
+    networks:
+      - caddy_network
+    restart: unless-stopped
+    command: ['python', 'main.py']
+   
+networks:
+  caddy_network:
+    external: true
+    name: kimia_caddy_network
