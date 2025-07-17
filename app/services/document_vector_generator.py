@@ -41,8 +41,8 @@ class DocumentVectorGenerator:
         if new_paths:
             self._add_new_documents(new_paths, meta, hashes)
 
-        if meta:
-            self._merge_and_update_meta(doc_list, meta)
+        # if meta:
+        #     self._merge_and_update_meta(doc_list, meta)
 
     def get_retriever(self, k: int = 4) -> BaseRetriever:
         filters = {"source": self.last_doc_list} if self.last_doc_list else None
@@ -75,19 +75,19 @@ class DocumentVectorGenerator:
                     f.unlink()
             raise
 
-    def _merge_and_update_meta(self, doc_list: List[str], meta: Dict[str, Any]) -> None:
-        for path in doc_list:
-            result = self.db._collection.get(where={"source": path}, include=["metadatas"])
-            chunk_ids = result["ids"]
-            metadatas = result["metadatas"]
-            updated = [self._merge_doc_meta(existing, meta) for existing in metadatas]
-            self.db._collection.update(ids=chunk_ids, metadatas=updated)
+    # def _merge_and_update_meta(self, doc_list: List[str], meta: Dict[str, Any]) -> None:
+    #     for path in doc_list:
+    #         result = self.db._collection.get(where={"source": path}, include=["metadatas"])
+    #         chunk_ids = result["ids"]
+    #         metadatas = result["metadatas"]
+    #         updated = [self._merge_doc_meta(existing, meta) for existing in metadatas]
+    #         self.db._collection.update(ids=chunk_ids, metadatas=updated)
 
-    def _merge_doc_meta(self, existing: Dict[str, Any], meta: Dict[str, Any]) -> Dict[str, Any]:
-        merged = existing.copy()
-        for key, val in meta.items():
-            merged[key] = json.dumps(self._accumulate(merged.get(key), val), ensure_ascii=False)
-        return merged
+    # def _merge_doc_meta(self, existing: Dict[str, Any], meta: Dict[str, Any]) -> Dict[str, Any]:
+    #     merged = existing.copy()
+    #     for key, val in meta.items():
+    #         merged[key] = json.dumps(self._accumulate(merged.get(key), val), ensure_ascii=False)
+    #     return merged
 
     def _accumulate(self, old_json: Optional[str], val: Any) -> List[Any]:
         if old_json is None:

@@ -13,7 +13,6 @@ class EmbeddingFactory:
     @classmethod
     def get(cls, model: str):
         provider = cls.PROVIDERS.get(model)
-        print(provider)
         if provider == "openai":
             return OpenAIEmbeddings(model=model)
         if provider == "huggingface":
