@@ -8,8 +8,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ./storage:/app/storage
-      - ./database:/app/database
+      - .:/app
     networks:
       - caddy_network
     restart: unless-stopped
