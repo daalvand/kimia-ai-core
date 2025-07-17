@@ -1,7 +1,8 @@
+from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
-from app.services.embedding_factory import get_embedding_model
+from langchain.callbacks import FileCallbackHandler
+from app.services.embedding_factory import EmbeddingFactory
 from config import Config
-
 
 class LLMClient:
     _instance = None
@@ -21,27 +22,28 @@ class LLMClient:
         self.openrouter_model_name = config.OPENROUTER_MODEL_NAME
         self.openrouter_temperature = config.OPENROUTER_TEMPERATURE
         self.llm_provider = config.LLM_PROVIDER
+        self.callback_handler = FileCallbackHandler(filename=config.AI_USAGE_LOG_DB)
 
-    def get_llm(self, model_name: str = None, temperature: float = None) -> ChatOpenAI:
-        if self.llm_provider == 'openrouter':
-            return ChatOpenAI(
-                api_key=self.openrouter_api_key,
-                base_url=self.openrouter_endpoint,
-                model=model_name or self.openrouter_model_name,
-                temperature=temperature or self.openrouter_temperature,
-            )
-        return ChatOpenAI(
-            model=model_name or self.openai_model_name,
-            temperature=temperature or self.openai_temperature,
-            api_key=self.openai_api_key,
-        )
+    def get_llm(self, model_name: str = None, temperature: float = None) -> BaseChatModel:
+        params = {
+            "model": model_name or (self.openrouter_model_name if self.llm_provider == "openrouter" else self.openai_model_name),
+            "temperature": temperature or (self.openrouter_temperature if self.llm_provider == "openrouter" else self.openai_temperature),
+            "callbacks": [self.callback_handler],
+            "api_key": self.openai_api_key,
+        }
+        if self.llm_provider == "openrouter":
+            params.update({
+                "api_key": self.openrouter_api_key,
+                "base_url": self.openrouter_endpoint,
+            })
 
+        return ChatOpenAI(**params)
 
 class LLMService:
     def __init__(self, config: Config):
         client = LLMClient(config)
         self.llm = client.get_llm()
-        self.emb = get_embedding_model(config)
+        self.emb = EmbeddingFactory.get(config.EMBEDDING_MODEL)
 
     def embed(self, texts):
         return self.emb.embed_documents(texts)

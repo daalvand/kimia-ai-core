@@ -17,6 +17,8 @@ class Config:
     ROOT_PATH = basedir
     STORAGE_PATH = ROOT_PATH / "storage"
     DOCUMENT_PATH = ROOT_PATH / "documents"
+    DATABASE_PATH = ROOT_PATH / "database"
+    AI_USAGE_LOG_DB = f"{DATABASE_PATH}/ai_usage_logs.db"
 
     LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -43,7 +45,6 @@ class Config:
     CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
     EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
     EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "openai")
-    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")
 
     MAX_DOWNLOAD_SIZE = int(os.getenv("MAX_DOWNLOAD_SIZE", 100 * 1024 * 1024))
     DOWNLOAD_TIMEOUT = float(os.getenv("DOWNLOAD_TIMEOUT", 20.0))
