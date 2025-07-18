@@ -8,7 +8,6 @@ from app.middleware.json_error import JSONErrorMiddleware
 from app.routers.commands import router as commands_router
 from app.routers.brand_models import router as brand_models_router
 from app.routers.contents import router as contents_router
-from app.routers.document_to_text import router as document_to_text_router
 from app.web.home import router as home_router
 from config import Config
 
@@ -29,7 +28,6 @@ app.add_middleware(JSONErrorMiddleware)  # type: ignore
 app.include_router(brand_models_router, prefix="/api/v1")
 app.include_router(contents_router, prefix="/api/v1")
 app.include_router(commands_router, prefix="/api/v1")
-app.include_router(document_to_text_router, prefix="/api/v1")
 app.include_router(home_router)
 
 if __name__ == "__main__":

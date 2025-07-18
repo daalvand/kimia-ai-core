@@ -39,7 +39,7 @@ def generate_captions(payload: CaptionsRequest):
     }
     return success_response(data=result["captions"], meta=meta)
 
-@router.post("/doc-to-text",response_model=DocumentToTextResponse, status_code=status.HTTP_200_OK)
+@router.post("/doc_to_text",response_model=DocumentToTextResponse, status_code=status.HTTP_200_OK)
 def generate_document_texts(payload: DocumentToTextRequest):
     """
     Convert one or more documents to text with optional formatting and metadata.
