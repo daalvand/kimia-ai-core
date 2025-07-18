@@ -1,115 +1,84 @@
 from typing import Any, Dict, List
+from langchain.prompts import PromptTemplate
+from langchain.output_parsers import StructuredOutputParser
+from langchain_community.callbacks import get_openai_callback
+from langchain_core.language_models import BaseChatModel
 
-from langchain_core.messages import HumanMessage, SystemMessage
-
-from app.services.document_loader import DocumentLoader
+from app.prompts.document_to_text_prompts import DOCUMENT_TO_TEXT_TEMPLATE, RESPONSE_SCHEMAS
+from app.services.llm import LLMClient
+from app.utils.billing import TokenTracker
+from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
 
 class DocumentToText:
-    """
-    A service for converting documents to text using LLM.
-    """
+    def __init__(self,tracker: TokenTracker = None,llm_client: LLMClient = None):
+        self.chat_model: BaseChatModel or None = None
+        self.tracker = tracker or TokenTracker()
+        self.llm_client = llm_client or LLMClient(Config())
 
-    def __init__(self, config: Config):
-        self.llm_service = LLMService(config)
-        self.config = config
-
-    def convert_documents_to_text(
-            self,
-                                  input_docs: List[str],
-                                  output_format: str = "plain",
-                                language: str = "english",
-                                  include_metadata: bool = True
-                                  ) -> Dict[str, Any]:
+    def generate_texts(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Converts documents from URLs or local file paths to text.
-
-        Args:
-            input_docs (List[str]): List of document URLs or local file paths
-            output_format (str): Format of output - "plain", "structured", or "detailed"
-            language (str): Language for the text conversion
-            include_metadata (bool): Whether to include document metadata
-
-        Returns:
-            Dict[str, Any]: Text conversion results with metadata
+        input_data keys:
+          - brand_model: dict
+          - documents: List[str]
+          - output_format: str
+          - language: str
+          - include_metadata: bool
         """
-        try:
-            # Load documents
-            documents = DocumentLoader.load(input_docs)
-            
-            if not documents:
-                raise Exception("No valid documents found to convert")
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
 
-            # Combine all document content
-            combined_content = "\n\n".join([doc.page_content for doc in documents])
-            
-            # Create conversion prompt
-            conversion_prompt = self._create_conversion_prompt(
-                combined_content, output_format, language, include_metadata
-            )
-            
-            # Generate text using LLM
-            messages = [
-                SystemMessage(content="You are an expert document processor. Convert documents to clear, well-structured text."),
-                HumanMessage(content=conversion_prompt)
-            ]
-            
-            response = self.llm_service.chat_complete(messages)
-            converted_text = response.content
-            
-            # Extract billing information if available
-            billing_info = self._extract_billing_info(response)
-            
-            return {
-                "text": converted_text,
-                "document_count": len(documents),
-                "document_sources": [doc.metadata.get("source", "unknown") for doc in documents],
-                "output_format": output_format,
-                "language": language,
-                "include_metadata": include_metadata,
-                "billing_info": billing_info
-            }
-            
-        except Exception as e:
-            raise Exception(f"Error converting documents to text: {str(e)}")
+        results = self._convert(input_data)
 
-    def _create_conversion_prompt(self, content: str, output_format: str, language: str, include_metadata: bool) -> str:
-        """Creates a prompt for document to text conversion."""
-        
-        format_instructions = {
-            "plain": "Convert the document to plain text, maintaining the original structure and content.",
-            "structured": "Convert the document to well-structured text with clear headings, paragraphs, and formatting.",
-            "detailed": "Convert the document to detailed text with enhanced formatting, clear sections, and improved readability."
+        return {
+            "billing_info": self.tracker.billing_info,
+            "texts": results,
         }
-        
-        metadata_instruction = ""
-        if include_metadata:
-            metadata_instruction = "\n\nInclude relevant metadata such as document structure, key sections, and important formatting elements."
-        
-        prompt = f"""
-Please convert the following document to text in {language}. {format_instructions.get(output_format, format_instructions["plain"])}.
 
-{metadata_instruction}
+    def _convert(self, input_data: Dict[str, Any]) -> List[str]:
+        output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
+        format_instructions = output_parser.get_format_instructions()
 
-Document content:
-{content}
+        brand_model = input_data.get("brand_model") or {}
+        formatted_brand = BrandModelRenderer.render_brand_model(brand_model)
 
-Please provide a well-structured text conversion that maintains the document's meaning and structure while ensuring clarity and readability.
-"""
-        return prompt
+        # Build prompt template
+        prompt = PromptTemplate(
+            input_variables=[
+                "brand_model",
+                "documents",
+                "output_format",
+                "language",
+                "include_metadata",
+                "format_instructions",
+            ],
+            template=DOCUMENT_TO_TEXT_TEMPLATE,
+        )
 
-    def _extract_billing_info(self, response) -> Dict[str, Any]:
-        """Extract billing information from LLM response if available."""
-        try:
-            # Check if response has usage information
-            if hasattr(response, 'usage') and response.usage:
-                return {
-                    "input_tokens": response.usage.prompt_tokens,
-                    "output_tokens": response.usage.completion_tokens,
-                    "total_tokens": response.usage.total_tokens
+        chain = prompt | self.chat_model
+
+        with get_openai_callback() as cb:
+            response = chain.invoke(
+                {
+                    "brand_model": formatted_brand,
+                    "documents": input_data["documents"],
+                    "output_format": input_data["output_format"],
+                    "language": input_data["language"],
+                    "include_metadata": input_data["include_metadata"],
+                    "format_instructions": format_instructions,
                 }
-        except:
-            pass
-        
-        return {} 
+            )
+
+        parsed = output_parser.parse(response.content)
+        texts = parsed.get("texts")
+        if not isinstance(texts, list):
+            raise ValueError("Invalid response format. Expected a list of texts.")
+
+        self.tracker.update(
+            input_tokens=cb.prompt_tokens,
+            output_tokens=cb.completion_tokens,
+            total_tokens=cb.total_tokens,
+            total_cost=cb.total_cost,
+        )
+
+        return texts
