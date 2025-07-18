@@ -111,8 +111,8 @@ class AiModel(str, Enum):
     GPT3_5_TURBO       = "gpt3_5_turbo"
 
     # OpenRouter free‑tier
+    DEEPSEEK_R1_LLAMA  = "deepseek_r1_llama"   # maps to deepseek/deepseek-r1-distill-llama-70b:free
     DEEPSEEK_R1        = "deepseek_r1"         # maps to deepseek/deepseek-r1:free
     DEEPSEEK_R1_0528   = "deepseek_r1_0528"    # maps to deepseek/deepseek-r1-0528:free
-    DEEPSEEK_R1_LLAMA  = "deepseek_r1_llama"   # maps to deepseek/deepseek-r1-distill-llama-70b:free
     DEEPSEEK_V3_0324   = "deepseek_v3_0324"    # maps to deepseek/deepseek-chat-v3-0324:free
     SHISA_V2           = "shisa_v2"            # maps to shisa-ai/shisa-v2-llama3.3-70b:free
