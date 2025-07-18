@@ -8,17 +8,17 @@ from config import Config
 
 _REAL_MODEL_NAME: dict[AiModel, str] = {
     # OpenAI
-    AiModel.GPT4:           "gpt-4",
-    AiModel.GPT4_TURBO:     "gpt-4-turbo",
-    AiModel.GPT3_5:         "gpt-3.5",
-    AiModel.GPT3_5_TURBO:   "gpt-3.5-turbo",
+    AiModel.GPT4: "gpt-4",
+    AiModel.GPT4_TURBO: "gpt-4-turbo",
+    AiModel.GPT3_5: "gpt-3.5",
+    AiModel.GPT3_5_TURBO: "gpt-3.5-turbo",
 
     # OpenRouter free‑tier
-    AiModel.DEEPSEEK_R1:    "deepseek/deepseek-r1:free",
-    AiModel.DEEPSEEK_V3:    "deepseek/deepseek-v3-0324:free",
-    AiModel.LLAMA_3_3_70B:  "meta-llama/llama-3.3-70b-instruct:free",
-    AiModel.MISTRAL_7B:     "mistralai/mistral-7b-instruct:free",
-    AiModel.QWEN_2_7B:      "qwen/qwen-2-7b-instruct:free",
+    AiModel.DEEPSEEK_R1_LLAMA: "deepseek/deepseek-r1-distill-llama-70b:free",
+    AiModel.DEEPSEEK_R1_0528: "deepseek/deepseek-r1-0528:free",
+    AiModel.DEEPSEEK_R1: "deepseek/deepseek-r1:free",
+    AiModel.DEEPSEEK_V3_0324: "deepseek/deepseek-chat-v3-0324:free",
+    AiModel.SHISA_V2: "shisa-ai/shisa-v2-llama3.3-70b:free",
 }
 
 
@@ -68,8 +68,10 @@ class LLMClient:
         if not use_openai:
             params["base_url"] = self._config.OPENROUTER_ENDPOINT
         return params
+
     def _should_use_openai(self, model_name: str) -> bool:
         return self._config.LLM_PROVIDER == "openai" and model_name in self._openai_supported_models
+
 
 class EmbeddingFactory:
     PROVIDERS = {
@@ -88,4 +90,3 @@ class EmbeddingFactory:
             # noinspection Pydantic,PyArgumentList
             return HuggingFaceEmbeddings(model_name=model, model_kwargs={"device": "cpu"})
         raise ValueError(f"Unknown provider for model: {model}")
-

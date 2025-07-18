@@ -105,15 +105,14 @@ class QueryParams(BaseModel):
 
 class AiModel(str, Enum):
     # OpenAI
-    GPT4 = "gpt4"
-    GPT4_TURBO = "gpt4_turbo"
-    GPT3_5 = "gpt3_5"
-    GPT3_5_TURBO = "gpt3_5_turbo"
+    GPT4               = "gpt4"
+    GPT4_TURBO         = "gpt4_turbo"
+    GPT3_5             = "gpt3_5"
+    GPT3_5_TURBO       = "gpt3_5_turbo"
 
     # OpenRouter free‑tier
-    DEEPSEEK_R1 = "deepseek_r1"
-    DEEPSEEK_V3 = "deepseek_v3"
-    LLAMA_3_3_70B = "llama_3_3_70b"
-    MISTRAL_7B = "mistral_7b"
-    QWEN_2_7B = "qwen_2_7b"
-
+    DEEPSEEK_R1        = "deepseek_r1"         # maps to deepseek/deepseek-r1:free
+    DEEPSEEK_R1_0528   = "deepseek_r1_0528"    # maps to deepseek/deepseek-r1-0528:free
+    DEEPSEEK_R1_LLAMA  = "deepseek_r1_llama"   # maps to deepseek/deepseek-r1-distill-llama-70b:free
+    DEEPSEEK_V3_0324   = "deepseek_v3_0324"    # maps to deepseek/deepseek-chat-v3-0324:free
+    SHISA_V2           = "shisa_v2"            # maps to shisa-ai/shisa-v2-llama3.3-70b:free
