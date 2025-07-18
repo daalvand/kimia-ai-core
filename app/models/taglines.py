@@ -1,7 +1,7 @@
 from typing import List, Optional
 from pydantic import BaseModel, Field
 from app.models.brand_model import BrandModel
-from app.models.common import Tokens
+from app.models.common import Tokens, AiModel
 
 
 class GenerateTaglinesMeta(BaseModel):
@@ -26,3 +26,4 @@ class TaglinesRequest(BaseModel):
         examples=["Focus on sustainability and creativity"],
     )
     number: int = Field(1, gt=0, description="Number of taglines to generate", examples=[2])
+    ai_model: AiModel = Field(None, description="AI Model")

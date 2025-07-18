@@ -1,7 +1,7 @@
 from typing import List, Optional
 from pydantic import BaseModel, Field
 from app.models.brand_model import BrandModel
-from app.models.common import Tokens, PostConfig
+from app.models.common import Tokens, PostConfig, AiModel
 
 
 class GenerateCaptionsMeta(BaseModel):
@@ -44,3 +44,4 @@ class CaptionsRequest(BaseModel):
     )
     number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
     post_config: PostConfig = Field(None, description="Configuration for the post")
+    ai_model: AiModel = Field(None, description="AI Model")

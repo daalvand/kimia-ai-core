@@ -1,43 +1,59 @@
 from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 from langchain.callbacks import FileCallbackHandler
+
+from app.models.common import AiModel
 from app.services.embedding_factory import EmbeddingFactory
 from config import Config
 
 class LLMClient:
     _instance = None
+    _openai_supported_models = {
+        AiModel.GPT_4.value,
+        AiModel.GPT_4_TURBO.value,
+        AiModel.GPT_3_5.value,
+        AiModel.GPT_3_5_TURBO.value,
+    }
 
     def __new__(cls, config: Config):
-        if cls._instance is None:
+        if not cls._instance:
             cls._instance = super().__new__(cls)
-            cls._instance._initialize(config)
+            cls._instance._config = config
+            cls._instance._callback_handler = FileCallbackHandler(filename=config.AI_USAGE_LOG_DB)
         return cls._instance
 
-    def _initialize(self, config: Config):
-        self.openai_api_key = config.OPENAI_API_KEY
-        self.openai_model_name = config.OPENAI_MODEL_NAME
-        self.openai_temperature = config.OPENAI_TEMPERATURE
-        self.openrouter_api_key = config.OPENROUTER_API_KEY
-        self.openrouter_endpoint = config.OPENROUTER_ENDPOINT
-        self.openrouter_model_name = config.OPENROUTER_MODEL_NAME
-        self.openrouter_temperature = config.OPENROUTER_TEMPERATURE
-        self.llm_provider = config.LLM_PROVIDER
-        self.callback_handler = FileCallbackHandler(filename=config.AI_USAGE_LOG_DB)
-
-    def get_llm(self, model_name: str = None, temperature: float = None) -> BaseChatModel:
-        params = {
-            "model": model_name or (self.openrouter_model_name if self.llm_provider == "openrouter" else self.openai_model_name),
-            "temperature": temperature or (self.openrouter_temperature if self.llm_provider == "openrouter" else self.openai_temperature),
-            "callbacks": [self.callback_handler],
-            "api_key": self.openai_api_key,
-        }
-        if self.llm_provider == "openrouter":
-            params.update({
-                "api_key": self.openrouter_api_key,
-                "base_url": self.openrouter_endpoint,
-            })
-
+    def get_llm(self, model: AiModel = None, temperature: float = None) -> BaseChatModel:
+        selected_model_name = self._determine_model_name(model)
+        selected_temperature = self._determine_temperature(temperature)
+        params = self._assemble_parameters(selected_model_name, selected_temperature)
         return ChatOpenAI(**params)
+
+    def _determine_model_name(self, model: AiModel | None) -> str:
+        provider = self._config.LLM_PROVIDER
+        if model is not None:
+            return model.value
+        return self._config.OPENAI_MODEL_NAME if provider == "openai" else self._config.OPENROUTER_MODEL_NAME
+
+    def _determine_temperature(self, temperature: float | None) -> float:
+        provider = self._config.LLM_PROVIDER
+        if temperature is not None:
+            return temperature
+        return self._config.OPENAI_TEMPERATURE if provider == "openai" else self._config.OPENROUTER_TEMPERATURE
+
+    def _assemble_parameters(self, model_name: str, temperature: float) -> dict:
+        use_openai = self._should_use_openai(model_name)
+        api_key = self._config.OPENAI_API_KEY if use_openai else self._config.OPENROUTER_API_KEY
+        params = {
+            "model": model_name,
+            "temperature": temperature,
+            "callbacks": [self._callback_handler],
+            "api_key": api_key,
+        }
+        if not use_openai:
+            params["base_url"] = self._config.OPENROUTER_ENDPOINT
+        return params
+    def _should_use_openai(self, model_name: str) -> bool:
+        return self._config.LLM_PROVIDER == "openai" and model_name in self._openai_supported_models
 
 class LLMService:
     def __init__(self, config: Config):

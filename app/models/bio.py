@@ -2,7 +2,7 @@ from typing import List
 from pydantic import BaseModel, Field, ConfigDict
 
 from app.models.brand_model import BrandModel
-from app.models.common import Tokens
+from app.models.common import Tokens, AiModel
 
 
 class BioRequest(BaseModel):
@@ -32,3 +32,4 @@ class BioResponse(BaseModel):
     )
     meta: ResponseMeta
     model_config = ConfigDict(arbitrary_types_allowed=True)
+    ai_model: AiModel = Field(None, description="AI Model")

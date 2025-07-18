@@ -1,7 +1,7 @@
 from typing import List
 from pydantic import BaseModel, Field
 from app.models.brand_model import BrandModel
-from app.models.common import Tokens, PostConfig
+from app.models.common import Tokens, PostConfig, AiModel
 from typing import Optional
 
 
@@ -52,3 +52,4 @@ class IdeasRequest(BaseModel):
         description="Type of content transformation journey",
         examples=["text to post"],
     )
+    ai_model: AiModel = Field(None, description="AI Model")

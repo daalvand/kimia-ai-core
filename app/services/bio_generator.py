@@ -2,6 +2,7 @@ from typing import Dict, Any
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
+from langchain_core.language_models import BaseChatModel
 
 from app.prompts.bio_generator_prompts import BIO_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.llm import LLMClient
@@ -11,11 +12,13 @@ from config import Config
 
 
 class BioGenerator:
-    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
-        self.tracker = tracker or TokenTracker()
-        self.llm = llm or LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
+        self.chat_model: BaseChatModel or None = None
+        self.tracker: TokenTracker = tracker or TokenTracker()
+        self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
     def generate_bio(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
         output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         format_instructions = output_parser.get_format_instructions()
 
@@ -27,7 +30,7 @@ class BioGenerator:
         brand_model = input_data.get("brand_model") or {}
 
         language = get_language_from_input_brand_model(input_data)
-        chain = prompt | self.llm
+        chain = prompt | self.chat_model
 
         with get_openai_callback() as cb:
             response = chain.invoke(

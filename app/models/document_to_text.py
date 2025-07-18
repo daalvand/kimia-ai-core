@@ -2,7 +2,7 @@ from typing import List, Dict, Any, Optional
 from enum import Enum
 from pydantic import BaseModel, Field, ConfigDict
 
-from app.models.common import Language, SuccessResponse
+from app.models.common import Language, SuccessResponse, AiModel
 
 
 class OutputFormat(str, Enum):
@@ -35,7 +35,8 @@ class DocumentToTextRequest(BaseModel):
         description="Whether to include document metadata in the output",
         examples=[True]
     )
-    
+    ai_model: AiModel = Field(None, description="AI Model")
+
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 

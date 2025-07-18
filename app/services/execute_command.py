@@ -3,6 +3,7 @@ from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
 from langchain_core.exceptions import OutputParserException
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
 
 from app.models.common import SuccessResponse
@@ -19,9 +20,10 @@ class ExecuteCommand:
     Billing info is collected via TokenTracker.
     """
 
-    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
-        self.tracker = tracker or TokenTracker()
-        self.llm = llm or LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
+        self.chat_model: BaseChatModel or None = None
+        self.tracker: TokenTracker = tracker or TokenTracker()
+        self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
     COMMANDS = {
         "writing": {"needs_type": True},
@@ -81,7 +83,7 @@ class ExecuteCommand:
 
         print(prompt.format(**input_data, format_instructions=format_instructions))
 
-        chain = prompt | self.llm
+        chain = prompt | self.chat_model
         with get_openai_callback() as cb:
             raw = chain.invoke({**input_data, "format_instructions": format_instructions})
         parsed = self._safe_parse_response(raw, parser)
@@ -98,4 +100,5 @@ class ExecuteCommand:
         return SuccessResponse(data=parsed, meta=meta)
 
     def execute_command(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
         return self._call_llm(key, input_data)

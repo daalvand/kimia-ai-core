@@ -2,6 +2,7 @@ from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
 from langchain_community.callbacks import get_openai_callback
+from langchain_core.language_models import BaseChatModel
 
 from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE, RESPONSE_SCHEMAS, get_word_count_description
 from app.services.llm import LLMClient
@@ -11,11 +12,13 @@ from config import Config
 
 
 class CaptionGenerator:
-    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
-        self.tracker = tracker or TokenTracker()
-        self.llm = llm or LLMClient(Config()).get_llm()
+    def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
+        self.chat_model: BaseChatModel or None = None
+        self.tracker: TokenTracker = tracker or TokenTracker()
+        self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
     def generate_captions(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
         response = self._generate(input_data)
 
         return {
@@ -49,7 +52,7 @@ class CaptionGenerator:
         brand_model = input_data.get("brand_model") or {}
         formatted_brand_model = BrandModelRenderer.render_brand_model(brand_model)
 
-        chain = prompt | self.llm
+        chain = prompt | self.chat_model
 
         with get_openai_callback() as cb:
             response = chain.invoke(

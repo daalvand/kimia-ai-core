@@ -102,3 +102,12 @@ class QueryParams(BaseModel):
         None, description="User query", examples=["What are some eco-friendly coffee packaging ideas?"]
     )
     model_config = ConfigDict(arbitrary_types_allowed=True)
+
+class AiModel(str, Enum):
+    GPT_4 = "gpt-4"
+    GPT_4_TURBO = "gpt-4-turbo"
+    GPT_3_5 = 'gpt-3.5'
+    GPT_3_5_TURBO = "gpt-3.5-turbo"
+    CLAUDE_3_OPUS = "claude-3-opus"
+    CLAUDE_3_SONNET = "claude-3-sonnet"
+    CLAUDE_3_HAIKU = "claude-3-haiku"
