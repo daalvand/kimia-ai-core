@@ -26,4 +26,4 @@ class TaglinesRequest(BaseModel):
         examples=["Focus on sustainability and creativity"],
     )
     number: int = Field(1, gt=0, description="Number of taglines to generate", examples=[2])
-    ai_model: AiModel = Field(None, description="AI Model")
+    ai_model: AiModel = Field(None, description="AI Model", examples=["deepseek_r1"])

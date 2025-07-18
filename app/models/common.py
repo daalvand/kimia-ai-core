@@ -104,10 +104,16 @@ class QueryParams(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 class AiModel(str, Enum):
-    GPT_4 = "gpt-4"
-    GPT_4_TURBO = "gpt-4-turbo"
-    GPT_3_5 = 'gpt-3.5'
-    GPT_3_5_TURBO = "gpt-3.5-turbo"
-    CLAUDE_3_OPUS = "claude-3-opus"
-    CLAUDE_3_SONNET = "claude-3-sonnet"
-    CLAUDE_3_HAIKU = "claude-3-haiku"
+    # OpenAI
+    GPT4 = "gpt4"
+    GPT4_TURBO = "gpt4_turbo"
+    GPT3_5 = "gpt3_5"
+    GPT3_5_TURBO = "gpt3_5_turbo"
+
+    # OpenRouter free‑tier
+    DEEPSEEK_R1 = "deepseek_r1"
+    DEEPSEEK_V3 = "deepseek_v3"
+    LLAMA_3_3_70B = "llama_3_3_70b"
+    MISTRAL_7B = "mistral_7b"
+    QWEN_2_7B = "qwen_2_7b"
+

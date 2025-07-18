@@ -104,7 +104,7 @@ class BaseRequest(BaseModel):
     )
     post_config: PostConfig = Field(None, description="Configuration for the post")
     number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
-    ai_model: AiModel = Field(None, description="AI Model")
+    ai_model: AiModel = Field(None, description="AI Model", examples=["deepseek_r1"])
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 

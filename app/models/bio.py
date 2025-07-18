@@ -32,4 +32,4 @@ class BioResponse(BaseModel):
     )
     meta: ResponseMeta
     model_config = ConfigDict(arbitrary_types_allowed=True)
-    ai_model: AiModel = Field(None, description="AI Model")
+    ai_model: AiModel = Field(None, description="AI Model", examples=["deepseek_r1"])
