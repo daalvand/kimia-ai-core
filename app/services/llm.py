@@ -1,10 +1,11 @@
-from langchain_core.language_models import BaseChatModel
-from langchain_openai import ChatOpenAI
 from langchain.callbacks import FileCallbackHandler
+from langchain_core.language_models import BaseChatModel
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 from app.models.common import AiModel
-from app.services.embedding_factory import EmbeddingFactory
 from config import Config
+
 
 class LLMClient:
     _instance = None
@@ -55,14 +56,21 @@ class LLMClient:
     def _should_use_openai(self, model_name: str) -> bool:
         return self._config.LLM_PROVIDER == "openai" and model_name in self._openai_supported_models
 
-class LLMService:
-    def __init__(self, config: Config):
-        client = LLMClient(config)
-        self.llm = client.get_llm()
-        self.emb = EmbeddingFactory.get(config.EMBEDDING_MODEL)
+class EmbeddingFactory:
+    PROVIDERS = {
+        "text-embedding-3-small": "openai",
+        "text-embedding-3-large": "openai",
+        "sentence-transformers/all-MiniLM-L6-v2": "huggingface",
+        "intfloat/multilingual-e5-small": "huggingface",
+    }
 
-    def embed(self, texts):
-        return self.emb.embed_documents(texts)
+    @classmethod
+    def get(cls, model: str):
+        provider = cls.PROVIDERS.get(model)
+        if provider == "openai":
+            return OpenAIEmbeddings(model=model)
+        if provider == "huggingface":
+            # noinspection Pydantic,PyArgumentList
+            return HuggingFaceEmbeddings(model_name=model, model_kwargs={"device": "cpu"})
+        raise ValueError(f"Unknown provider for model: {model}")
 
-    def chat_complete(self, messages):
-        return self.llm(messages)

@@ -10,7 +10,7 @@ from langchain_core.retrievers import BaseRetriever
 
 from app.services.document_loader import DocumentLoader
 from config import Config
-from app.services.embedding_factory import EmbeddingFactory
+from app.services.llm import EmbeddingFactory
 
 
 class DocumentVectorGenerator:
@@ -24,7 +24,7 @@ class DocumentVectorGenerator:
         )
         self.embedding_model = EmbeddingFactory.get(config.EMBEDDING_MODEL)
 
-        # add tokens price and cost to output
+        # add token price and cost to output
         self.db = Chroma(
             persist_directory=str(self.persist_dir),
             embedding_function=self.embedding_model,

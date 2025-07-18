@@ -1,9 +1,8 @@
-from typing import List, Dict, Any
-from langchain_core.documents import Document
+from typing import Any, Dict, List
+
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.services.document_loader import DocumentLoader
-from app.services.llm import LLMService
 from config import Config
 
 
@@ -16,8 +15,13 @@ class DocumentToText:
         self.llm_service = LLMService(config)
         self.config = config
 
-    def convert_documents_to_text(self, input_docs: List[str], output_format: str = "plain", 
-                                language: str = "english", include_metadata: bool = True) -> Dict[str, Any]:
+    def convert_documents_to_text(
+            self,
+                                  input_docs: List[str],
+                                  output_format: str = "plain",
+                                language: str = "english",
+                                  include_metadata: bool = True
+                                  ) -> Dict[str, Any]:
         """
         Converts documents from URLs or local file paths to text.
 
