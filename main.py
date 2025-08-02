@@ -2,9 +2,10 @@ from urllib.parse import urlparse
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
 
-from app.exceptions.handlers import http_exception_handler
-from app.middleware.json_error import JSONErrorMiddleware
+from app.exceptions.handlers import http_exception_handler, validation_exception_handler, generic_exception_handler
 from app.routers.commands import router as commands_router
 from app.routers.brand_models import router as brand_models_router
 from app.routers.contents import router as contents_router
@@ -20,10 +21,13 @@ app = FastAPI(
     docs_url=settings.OPENAPI_SWAGGER_UI_PATH,
     debug=settings.DEBUG,
     root_path="",
-    exception_handlers={404: http_exception_handler},
+    exception_handlers={
+        404: http_exception_handler,
+        RequestValidationError: validation_exception_handler,
+        HTTPException: http_exception_handler,
+        Exception: generic_exception_handler,
+    },
 )
-
-app.add_middleware(JSONErrorMiddleware)  # type: ignore
 
 app.include_router(brand_models_router, prefix="/api/v1")
 app.include_router(contents_router, prefix="/api/v1")
