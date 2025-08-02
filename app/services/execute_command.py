@@ -81,8 +81,6 @@ class ExecuteCommand:
         input_type = input_data.get("type") if cmd_cfg["needs_type"] else None
         prompt = self._build_prompt(key, input_type)
 
-        print(prompt.format(**input_data, format_instructions=format_instructions))
-
         chain = prompt | self.chat_model
         with get_openai_callback() as cb:
             raw = chain.invoke({**input_data, "format_instructions": format_instructions})
