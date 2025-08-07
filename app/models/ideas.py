@@ -18,7 +18,7 @@ class GenerateIdeasMeta(BaseModel):
         description="Topic text generated from different sources",
         examples=["Discover the latest sustainable coffee trends and brewing techniques."],
     )
-    user_query: str = user_query
+    user_query: str | None = user_query
     billing_info: Tokens
     knowledge_base_info: str = Field(
         ...,
@@ -41,8 +41,8 @@ class IdeasRequest(BaseModel):
     )
     post_config: PostConfig = Field(None, description="Configuration for the post")
     number: int = Field(1, gt=0, description="Number of ideas to generate", examples=[2])
-    user_query: Optional[str] = user_query
-    refine: Optional[str] = Field(
+    user_query: Optional[str | None] = user_query
+    refine: Optional[str | None] = Field(
         None,
         description="Refinement text to adjust the generated ideas",
         examples=["Focus more on social media channels"],
