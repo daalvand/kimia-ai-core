@@ -141,4 +141,4 @@ class AiModel(str, Enum):
     MISTRAL_NEMO_FREE      = "mistral_nemo_free"     # mistralai/mistral-nemo:free
     MISTRAL_SMALL_FREE     = "mistral_small_free"    # mistralai/mistral-small-24b-instruct:free
     SHISA_V2_FREE          = "shisa_v2_free"         # shisa-ai/shisa-v2-llama3.3-70b:free
-    MISTRAL_SMALL_24B_FREE = "MISTRAL_SMALL_24B_FREE" # mistralai/mistral-small-24b-instruct:free
+    MISTRAL_SMALL_24B_FREE = "mistral_small_24b_free" # mistralai/mistral-small-24b-instruct:free
