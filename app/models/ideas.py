@@ -52,4 +52,4 @@ class IdeasRequest(BaseModel):
         description="Type of content transformation journey",
         examples=["text to post"],
     )
-    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.DS_R1_FREE])
+    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.DS_R1_LLAMA_FREE])
