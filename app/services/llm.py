@@ -47,6 +47,7 @@ MODEL_REGISTRY: dict[AiModel, AiModelMeta] = {
     # OpenRouter free
     AiModel.DS_V3_CHAT_FREE: AiModelMeta("deepseek/deepseek-chat-v3-0324:free", "openrouter"),
     AiModel.DS_R1_FREE: AiModelMeta("deepseek/deepseek-r1:free", "openrouter"),
+    AiModel.DS_R1_LLAMA_FREE: AiModelMeta('deepseek/deepseek-r1-distill-llama-70b:free', 'openrouter'),
     AiModel.DS_R1_0528_FREE: AiModelMeta("deepseek/deepseek-r1-0528:free", "openrouter"),
     AiModel.LLAMA3_FREE: AiModelMeta("meta-llama/llama-3.1-405b-instruct:free", "openrouter"),
     AiModel.QWEN_2_5_FREE: AiModelMeta("qwen/qwen-2.5-72b-instruct:free", "openrouter"),

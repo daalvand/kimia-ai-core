@@ -31,7 +31,7 @@ class DocumentToTextRequest(BaseModel):
     include_metadata: bool = Field(
         True, description="Whether to include document metadata in the output", examples=[False]
     )
-    ai_model: AiModel = Field(None, description="AI Model", examples=["deepseek_r1_llama"])
+    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.DS_R1_FREE])
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
