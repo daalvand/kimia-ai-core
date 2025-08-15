@@ -14,7 +14,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 # Install system build dependencies (required by some Python libraries)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    tesseract-ocr tesseract-ocr-eng libgl1-mesa-glx && \
+    tesseract-ocr tesseract-ocr-eng libgl1-mesa-dev && \
     rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies (some may require compilation)
