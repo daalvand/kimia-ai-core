@@ -104,7 +104,7 @@ class BaseRequest(BaseModel):
     )
     post_config: PostConfig = Field(None, description="Configuration for the post")
     number: int = Field(1, gt=0, description="Number of results (min 1)", examples=[2])
-    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.DS_R1_LLAMA_FREE])
+    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.OPENAI_GPT_4O_MINI])
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 

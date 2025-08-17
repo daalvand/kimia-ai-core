@@ -32,4 +32,4 @@ class BioResponse(BaseModel):
     )
     meta: ResponseMeta
     model_config = ConfigDict(arbitrary_types_allowed=True)
-    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.DS_R1_LLAMA_FREE])
+    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.OPENAI_GPT_4O_MINI])

@@ -18,42 +18,30 @@ class AiModelMeta:
 
 
 MODEL_REGISTRY: dict[AiModel, AiModelMeta] = {
-    # OpenAI
-    AiModel.GPT4: AiModelMeta("openai/gpt-4", "openrouter"),
-    AiModel.GPT4_TURBO: AiModelMeta("openai/gpt-4-turbo", "openrouter"),
-    AiModel.GPT3_5: AiModelMeta("openai/gpt-3.5", "openrouter"),
-    AiModel.GPT3_5_TURBO: AiModelMeta("openai/gpt-3.5-turbo", "openrouter"),
-    AiModel.GPT4O: AiModelMeta("openai/gpt-4o", "openrouter"),
-    AiModel.GPT4O_2024_08_06: AiModelMeta("openai/gpt-4o-2024-08-06", "openrouter"),
-    AiModel.GPT4O_MINI: AiModelMeta("openai/gpt-4o-mini", "openrouter"),
-    AiModel.GPT4O_MINI_2024_07_18: AiModelMeta("openai/gpt-4o-mini-2024-07-18", "openrouter"),
-
-    # OpenRouter paid
-    AiModel.DS_V3_BASE: AiModelMeta("deepseek/deepseek-v3-base", "openrouter"),
-    AiModel.DS_V3_CHAT: AiModelMeta("deepseek/deepseek-chat-v3-0324", "openrouter"),
-    AiModel.DS_R1: AiModelMeta("deepseek/deepseek-r1", "openrouter"),
-    AiModel.DS_R1_0528: AiModelMeta("deepseek/deepseek-r1-0528", "openrouter"),
-    AiModel.LLAMA3_8B: AiModelMeta("meta-llama/llama-3-8b-instruct", "openrouter"),
-    AiModel.LLAMA3_70B: AiModelMeta("meta-llama/llama-3-70b-instruct", "openrouter"),
-    AiModel.LLAMA4_MAVERICK: AiModelMeta("meta-llama/llama-4-maverick", "openrouter"),
-    AiModel.LLAMA4_SCOUT: AiModelMeta("meta-llama/llama-4-scout", "openrouter"),
-    AiModel.PHI_3_5: AiModelMeta("microsoft/phi-3.5-mini-128k-instruct", "openrouter"),
-    AiModel.QWEN_2_5: AiModelMeta("qwen/qwen-2.5-72b-instruct", "openrouter"),
-    AiModel.QWEN_CODER_32B: AiModelMeta("qwen/qwen-2.5-coder-32b-instruct", "openrouter"),
-    AiModel.MISTRAL_7B: AiModelMeta("mistralai/mistral-7b-instruct", "openrouter"),
-    AiModel.MISTRAL_LARGE: AiModelMeta("mistralai/mistral-large", "openrouter"),
-    AiModel.PERPLEXITY: AiModelMeta("perplexity/r1-1776", "openrouter"),
-
-    # OpenRouter free
-    AiModel.DS_V3_CHAT_FREE: AiModelMeta("deepseek/deepseek-chat-v3-0324:free", "openrouter"),
-    AiModel.DS_R1_FREE: AiModelMeta("deepseek/deepseek-r1:free", "openrouter"),
-    AiModel.DS_R1_LLAMA_FREE: AiModelMeta('deepseek/deepseek-r1-distill-llama-70b:free', 'openrouter'),
-    AiModel.DS_R1_0528_FREE: AiModelMeta("deepseek/deepseek-r1-0528:free", "openrouter"),
-    AiModel.LLAMA3_FREE: AiModelMeta("meta-llama/llama-3.1-405b-instruct:free", "openrouter"),
-    AiModel.QWEN_2_5_FREE: AiModelMeta("qwen/qwen-2.5-72b-instruct:free", "openrouter"),
-    AiModel.QWEN_CODER_32B_FREE: AiModelMeta("qwen/qwen-2.5-coder-32b-instruct:free", "openrouter"),
-    AiModel.MISTRAL_NEMO_FREE: AiModelMeta("mistralai/mistral-nemo:free", "openrouter"),
-    AiModel.MISTRAL_SMALL_24B_FREE: AiModelMeta("mistralai/mistral-small-24b-instruct:free", "openrouter"),
+    AiModel.OPENAI_GPT_5: AiModelMeta('openai/gpt-5', 'openrouter'),
+    AiModel.OPENAI_GPT_5_MINI: AiModelMeta('openai/gpt-5-mini', 'openrouter'),
+    AiModel.OPENAI_GPT_4O_MINI: AiModelMeta('openai/gpt-4o-mini', 'openrouter'),
+    AiModel.OPENAI_GPT_5_NANO: AiModelMeta('openai/gpt-5-nano', 'openrouter'),
+    AiModel.ANTHROPIC_CLAUDE_SONNET_4: AiModelMeta('anthropic/claude-sonnet-4', 'openrouter'),
+    AiModel.ANTHROPIC_CLAUDE_3_5_HAIKU: AiModelMeta('anthropic/claude-3.5-haiku', 'openrouter'),
+    AiModel.GOOGLE_GEMINI_2_5_PRO: AiModelMeta('google/gemini-2.5-pro', 'openrouter'),
+    AiModel.GOOGLE_GEMINI_2_5_FLASH: AiModelMeta('google/gemini-2.5-flash', 'openrouter'),
+    AiModel.GOOGLE_GEMINI_2_5_FLASH_LITE: AiModelMeta('google/gemini-2.5-flash-lite', 'openrouter'),
+    AiModel.XAI_GROK_4: AiModelMeta('x-ai/grok-4', 'openrouter'),
+    AiModel.PERPLEXITY_SONAR_DEEP_RESEARCH: AiModelMeta('perplexity/sonar-deep-research', 'openrouter'),
+    AiModel.PERPLEXITY_SONAR: AiModelMeta('perplexity/sonar', 'openrouter'),
+    AiModel.MOONSHOTAI_KIMI_K2: AiModelMeta('moonshotai/kimi-k2', 'openrouter'),
+    AiModel.DEEPSEEK_R1: AiModelMeta('deepseek/deepseek-r1', 'openrouter'),
+    AiModel.DEEPSEEK_R1_DISTILL_LLAMA: AiModelMeta('deepseek/deepseek-r1-distill-llama-70b', 'openrouter'),
+    AiModel.DEEPSEEK_V3: AiModelMeta('deepseek/deepseek-chat-v3-0324', 'openrouter'),
+    AiModel.QWEN3: AiModelMeta('qwen/qwen3-235b-a22b-2507', 'openrouter'),
+    AiModel.QWEN_TURBO: AiModelMeta('qwen/qwen-turbo', 'openrouter'),
+    AiModel.MISTRAL_MEDIUM_3_1: AiModelMeta('mistralai/mistral-medium-3.1', 'openrouter'),
+    AiModel.MISTRAL_SMALL_3_2: AiModelMeta('mistralai/mistral-small-3.2-24b-instruct', 'openrouter'),
+    AiModel.META_LLAMA_4_MAVERICK: AiModelMeta('meta-llama/llama-4-maverick', 'openrouter'),
+    AiModel.META_LLAMA_4_SCOUT: AiModelMeta('meta-llama/llama-4-scout', 'openrouter'),
+    AiModel.META_LLAMA_3_3: AiModelMeta('meta-llama/llama-3.3-70b-instruct', 'openrouter'),
+    AiModel.Z_AI_GLM_4_5: AiModelMeta('z-ai/glm-4.5', 'openrouter')
 }
 
 
