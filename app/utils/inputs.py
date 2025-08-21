@@ -13,7 +13,7 @@ def convert_input_post_config(inputs: Dict[str, Any]) -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: The converted input data with standardized post configuration.
     """
-    post_config = inputs.pop("post_config") or {}
+    post_config = inputs.get("post_config") or {}
     flags = post_config.get("flags", {})
     inputs["post_length"] = (post_config.get("length") or PostLength.MEDIUM).value
     inputs["post_platform"] = (post_config.get("platform") or Platform.BLOG).value

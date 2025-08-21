@@ -1,7 +1,6 @@
 from typing import Any, Dict
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
-from langchain_community.callbacks import get_openai_callback
 from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage
@@ -10,7 +9,7 @@ from app.models.common import SuccessResponse
 from app.prompts.command_prompts import Prompts, RESPONSE_SCHEMAS
 from config import Config
 from app.services.llm import LLMClient
-from app.utils.billing import TokenTracker
+from app.utils.billing import TokenTracker, UsageExtractor
 
 
 class ExecuteCommand:
@@ -82,14 +81,15 @@ class ExecuteCommand:
         prompt = self._build_prompt(key, input_type)
 
         chain = prompt | self.chat_model
-        with get_openai_callback() as cb:
-            raw = chain.invoke({**input_data, "format_instructions": format_instructions})
-        parsed = self._safe_parse_response(raw, parser)
+        raw_response    = chain.invoke({**input_data, "format_instructions": format_instructions})
+        parsed = self._safe_parse_response(raw_response, parser)
+
+        usage = UsageExtractor.extract(raw_response)
         self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
         )
         meta = {
             "input_text": input_data.get("text"),

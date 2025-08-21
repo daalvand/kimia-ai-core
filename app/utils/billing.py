@@ -1,4 +1,5 @@
 from app.models.common import Tokens
+from typing import Any
 
 
 class TokenTracker:
@@ -9,7 +10,7 @@ class TokenTracker:
         self.total_cost = 0
         self.total_tokens = 0
         self.output_tokens = 0
-        self.input_tokens = 0.0
+        self.input_tokens = 0
         self.reset()
 
     def reset(self) -> None:
@@ -57,4 +58,21 @@ class TokenTracker:
             output_tokens=self.output_tokens,
             total_tokens=self.total_tokens,
             total_cost=self.total_cost,
+        )
+
+class UsageExtractor:
+    """
+    Provider-agnostic usage extractor.
+    Can extract token counts and cost from any LLM response.
+    """
+
+    @staticmethod
+    def extract(raw: Any) -> Tokens:
+        token_usage = getattr(raw, "response_metadata", {}).get("token_usage") or getattr(raw, "usage", None) or {}
+
+        return Tokens(
+            input_tokens=token_usage.get("prompt_tokens", 0),
+            output_tokens=token_usage.get("completion_tokens", 0),
+            total_tokens=token_usage.get("total_tokens", 0),
+            total_cost=token_usage.get("cost", 0),
         )

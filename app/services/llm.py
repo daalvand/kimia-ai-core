@@ -1,6 +1,6 @@
 import threading
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from langchain.callbacks import FileCallbackHandler
 from langchain_core.language_models import BaseChatModel
@@ -18,30 +18,30 @@ class AiModelMeta:
 
 
 MODEL_REGISTRY: dict[AiModel, AiModelMeta] = {
-    AiModel.OPENAI_GPT_5: AiModelMeta('openai/gpt-5', 'openrouter'),
-    AiModel.OPENAI_GPT_5_MINI: AiModelMeta('openai/gpt-5-mini', 'openrouter'),
-    AiModel.OPENAI_GPT_4O_MINI: AiModelMeta('openai/gpt-4o-mini', 'openrouter'),
-    AiModel.OPENAI_GPT_5_NANO: AiModelMeta('openai/gpt-5-nano', 'openrouter'),
-    AiModel.ANTHROPIC_CLAUDE_SONNET_4: AiModelMeta('anthropic/claude-sonnet-4', 'openrouter'),
-    AiModel.ANTHROPIC_CLAUDE_3_5_HAIKU: AiModelMeta('anthropic/claude-3.5-haiku', 'openrouter'),
-    AiModel.GOOGLE_GEMINI_2_5_PRO: AiModelMeta('google/gemini-2.5-pro', 'openrouter'),
-    AiModel.GOOGLE_GEMINI_2_5_FLASH: AiModelMeta('google/gemini-2.5-flash', 'openrouter'),
-    AiModel.GOOGLE_GEMINI_2_5_FLASH_LITE: AiModelMeta('google/gemini-2.5-flash-lite', 'openrouter'),
-    AiModel.XAI_GROK_4: AiModelMeta('x-ai/grok-4', 'openrouter'),
-    AiModel.PERPLEXITY_SONAR_DEEP_RESEARCH: AiModelMeta('perplexity/sonar-deep-research', 'openrouter'),
-    AiModel.PERPLEXITY_SONAR: AiModelMeta('perplexity/sonar', 'openrouter'),
-    AiModel.MOONSHOTAI_KIMI_K2: AiModelMeta('moonshotai/kimi-k2', 'openrouter'),
-    AiModel.DEEPSEEK_R1: AiModelMeta('deepseek/deepseek-r1', 'openrouter'),
-    AiModel.DEEPSEEK_R1_DISTILL_LLAMA: AiModelMeta('deepseek/deepseek-r1-distill-llama-70b', 'openrouter'),
-    AiModel.DEEPSEEK_V3: AiModelMeta('deepseek/deepseek-chat-v3-0324', 'openrouter'),
-    AiModel.QWEN3: AiModelMeta('qwen/qwen3-235b-a22b-2507', 'openrouter'),
-    AiModel.QWEN_TURBO: AiModelMeta('qwen/qwen-turbo', 'openrouter'),
-    AiModel.MISTRAL_MEDIUM_3_1: AiModelMeta('mistralai/mistral-medium-3.1', 'openrouter'),
-    AiModel.MISTRAL_SMALL_3_2: AiModelMeta('mistralai/mistral-small-3.2-24b-instruct', 'openrouter'),
-    AiModel.META_LLAMA_4_MAVERICK: AiModelMeta('meta-llama/llama-4-maverick', 'openrouter'),
-    AiModel.META_LLAMA_4_SCOUT: AiModelMeta('meta-llama/llama-4-scout', 'openrouter'),
-    AiModel.META_LLAMA_3_3: AiModelMeta('meta-llama/llama-3.3-70b-instruct', 'openrouter'),
-    AiModel.Z_AI_GLM_4_5: AiModelMeta('z-ai/glm-4.5', 'openrouter')
+    AiModel.OPENAI_GPT_5: AiModelMeta("openai/gpt-5", "openrouter"),
+    AiModel.OPENAI_GPT_5_MINI: AiModelMeta("openai/gpt-5-mini", "openrouter"),
+    AiModel.OPENAI_GPT_4O_MINI: AiModelMeta("openai/gpt-4o-mini", "openrouter"),
+    AiModel.OPENAI_GPT_5_NANO: AiModelMeta("openai/gpt-5-nano", "openrouter"),
+    AiModel.ANTHROPIC_CLAUDE_SONNET_4: AiModelMeta("anthropic/claude-sonnet-4", "openrouter"),
+    AiModel.ANTHROPIC_CLAUDE_3_5_HAIKU: AiModelMeta("anthropic/claude-3.5-haiku", "openrouter"),
+    AiModel.GOOGLE_GEMINI_2_5_PRO: AiModelMeta("google/gemini-2.5-pro", "openrouter"),
+    AiModel.GOOGLE_GEMINI_2_5_FLASH: AiModelMeta("google/gemini-2.5-flash", "openrouter"),
+    AiModel.GOOGLE_GEMINI_2_5_FLASH_LITE: AiModelMeta("google/gemini-2.5-flash-lite", "openrouter"),
+    AiModel.XAI_GROK_4: AiModelMeta("x-ai/grok-4", "openrouter"),
+    AiModel.PERPLEXITY_SONAR_DEEP_RESEARCH: AiModelMeta("perplexity/sonar-deep-research", "openrouter"),
+    AiModel.PERPLEXITY_SONAR: AiModelMeta("perplexity/sonar", "openrouter"),
+    AiModel.MOONSHOTAI_KIMI_K2: AiModelMeta("moonshotai/kimi-k2", "openrouter"),
+    AiModel.DEEPSEEK_R1: AiModelMeta("deepseek/deepseek-r1", "openrouter"),
+    AiModel.DEEPSEEK_R1_DISTILL_LLAMA: AiModelMeta("deepseek/deepseek-r1-distill-llama-70b", "openrouter"),
+    AiModel.DEEPSEEK_V3: AiModelMeta("deepseek/deepseek-chat-v3-0324", "openrouter"),
+    AiModel.QWEN3: AiModelMeta("qwen/qwen3-235b-a22b-2507", "openrouter"),
+    AiModel.QWEN_TURBO: AiModelMeta("qwen/qwen-turbo", "openrouter"),
+    AiModel.MISTRAL_MEDIUM_3_1: AiModelMeta("mistralai/mistral-medium-3.1", "openrouter"),
+    AiModel.MISTRAL_SMALL_3_2: AiModelMeta("mistralai/mistral-small-3.2-24b-instruct", "openrouter"),
+    AiModel.META_LLAMA_4_MAVERICK: AiModelMeta("meta-llama/llama-4-maverick", "openrouter"),
+    AiModel.META_LLAMA_4_SCOUT: AiModelMeta("meta-llama/llama-4-scout", "openrouter"),
+    AiModel.META_LLAMA_3_3: AiModelMeta("meta-llama/llama-3.3-70b-instruct", "openrouter"),
+    AiModel.Z_AI_GLM_4_5: AiModelMeta("z-ai/glm-4.5", "openrouter"),
 }
 
 
@@ -56,9 +56,7 @@ class LLMClient:
                     instance = super().__new__(cls)
                     instance._config = config
                     instance._validate_config()
-                    instance._callback_handler = FileCallbackHandler(
-                        filename=config.AI_USAGE_LOG_DB
-                    )
+                    instance._callback_handler = FileCallbackHandler(filename=config.AI_USAGE_LOG_DB)
                     cls._instance = instance
         return cls._instance
 
@@ -94,7 +92,7 @@ class LLMClient:
         return self._config.OPENAI_TEMPERATURE if provider == "openai" else self._config.OPENROUTER_TEMPERATURE
 
     def _assemble_parameters(self, provider: str, model: str, temperature: float) -> dict:
-        params = {
+        params: dict[str, Any] = {
             "model": model,
             "temperature": temperature,
             "callbacks": [self._callback_handler],
@@ -104,6 +102,7 @@ class LLMClient:
         else:
             params["api_key"] = self._config.OPENROUTER_API_KEY
             params["base_url"] = self._config.OPENROUTER_ENDPOINT
+            params["extra_body"] = {"usage": {"include": True}}
         return params
 
 
