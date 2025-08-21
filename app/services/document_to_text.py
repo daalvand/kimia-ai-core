@@ -1,18 +1,19 @@
-from typing import Any, Dict, List
-from langchain.prompts import PromptTemplate
+from typing import Any, Dict
+
 from langchain.output_parsers import StructuredOutputParser
-from langchain_community.callbacks import get_openai_callback
+from langchain.prompts import PromptTemplate
 from langchain_core.language_models import BaseChatModel
 
 from app.prompts.document_to_text_prompts import DOCUMENT_TO_TEXT_TEMPLATE, RESPONSE_SCHEMAS
+from app.services.document_loader import DocumentLoader
 from app.services.llm import LLMClient
-from app.utils.billing import TokenTracker
-from app.utils.brand_model_formatter import BrandModelRenderer
+from app.utils.billing import TokenTracker, UsageExtractor
+from app.utils.inputs import convert_input_post_config
 from config import Config
 
 
 class DocumentToText:
-    def __init__(self,tracker: TokenTracker = None,llm_client: LLMClient = None):
+    def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
         self.chat_model: BaseChatModel or None = None
         self.tracker = tracker or TokenTracker()
         self.llm_client = llm_client or LLMClient(Config())
@@ -21,35 +22,43 @@ class DocumentToText:
         """
         input_data keys:
           - brand_model: dict
-          - documents: List[str]
-          - output_format: str
-          - language: str
-          - include_metadata: bool
+          - document: str
+          - post_config: PostConfig (optional)
+          - ai_model: AiModel (optional)
         """
-        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
+        # Convert input data to standardized format
+        input_data = convert_input_post_config(input_data)
 
-        results = self._convert(input_data)
+        documents = DocumentLoader.load([input_data["document"]])
+        if not documents or not documents[0].page_content.strip():
+            return {
+                "billing_info": self.tracker.billing_info,
+                "text": "",
+            }
+
+        document = documents[0]
+
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
+        input_data["document"] = document.page_content
+        result = self._convert(input_data)
 
         return {
             "billing_info": self.tracker.billing_info,
-            "texts": results,
+            "text": result,
         }
 
-    def _convert(self, input_data: Dict[str, Any]) -> List[str]:
+    def _convert(self, input_data: Dict[str, Any]) -> str:
         output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
         format_instructions = output_parser.get_format_instructions()
 
-        brand_model = input_data.get("brand_model") or {}
-        formatted_brand = BrandModelRenderer.render_brand_model(brand_model)
-
-        # Build prompt template
         prompt = PromptTemplate(
             input_variables=[
-                "brand_model",
-                "documents",
-                "output_format",
-                "language",
-                "include_metadata",
+                "document",
+                "post_length",
+                "post_emojis",
+                "post_hashtags",
+                "post_language",
+                "post_platform",
                 "format_instructions",
             ],
             template=DOCUMENT_TO_TEXT_TEMPLATE,
@@ -57,28 +66,30 @@ class DocumentToText:
 
         chain = prompt | self.chat_model
 
-        with get_openai_callback() as cb:
-            response = chain.invoke(
-                {
-                    "brand_model": formatted_brand,
-                    "documents": input_data["documents"],
-                    "output_format": input_data["output_format"],
-                    "language": input_data["language"],
-                    "include_metadata": input_data["include_metadata"],
-                    "format_instructions": format_instructions,
-                }
-            )
-
-        parsed = output_parser.parse(response.content)
-        texts = parsed.get("texts")
-        if not isinstance(texts, list):
-            raise ValueError("Invalid response format. Expected a list of texts.")
-
-        self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+        post_config = input_data.get("post_config") or {}
+        response = chain.invoke(
+            {
+                "document": input_data.get("document"),
+                "post_length": post_config.get("length"),
+                "post_emojis": post_config.get("flags", {}).get("emojis"),
+                "post_hashtags": post_config.get("flags", {}).get("hashtags"),
+                "post_language": post_config.get("language"),
+                "post_platform": post_config.get("platform"),
+                "format_instructions": format_instructions,
+            }
         )
 
-        return texts
+        parsed = output_parser.parse(response.content)
+        text = parsed.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError("Invalid response format. Expected a non-empty text string.")
+
+        usage = UsageExtractor.extract(response)
+        self.tracker.update(
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
+        )
+
+        return text

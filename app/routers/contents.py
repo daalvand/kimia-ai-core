@@ -42,17 +42,14 @@ def generate_captions(payload: CaptionsRequest):
 @router.post("/doc_to_text",response_model=DocumentToTextResponse, status_code=status.HTTP_200_OK)
 def generate_document_texts(payload: DocumentToTextRequest):
     """
-    Convert one or more documents to text with optional formatting and metadata.
+    Convert a document to text with optional formatting and metadata.
     """
     inputs = convert_input_post_config(payload.model_dump())
     result = DocumentToText().generate_texts(inputs)
 
     meta = {
-        "document_count": len(payload.documents),
-        "output_format": payload.output_format.value,
-        "language": payload.language.value,
-        "include_metadata": payload.include_metadata,
+        "document": payload.document,
         "billing_info": result["billing_info"],
     }
 
-    return success_response(data=result["texts"], meta=meta)
+    return success_response(data={"text": result["text"]}, meta=meta)
