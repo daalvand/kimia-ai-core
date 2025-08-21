@@ -1,6 +1,7 @@
 from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
+from langchain_core.language_models import BaseChatModel
 
 from app.models.common import Language
 from app.prompts.tagline_generator_prompts import TAGLINE_TEMPLATE
@@ -11,11 +12,13 @@ from config import Config
 
 
 class TaglineGenerator:
-    def __init__(self, tracker: TokenTracker = None, llm: LLMClient = None):
+    def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
+        self.chat_model: BaseChatModel or None = None
         self.tracker = tracker or TokenTracker()
-        self.llm = llm or LLMClient(Config()).get_llm()
+        self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
     def generate_taglines(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+        self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
         response = self._generate(input_data)
 
         return {
@@ -44,7 +47,7 @@ class TaglineGenerator:
 
         formatted_brand_model = BrandModelRenderer.render_brand_model(input_data.get("brand_model") or {})
         format_instructions = output_parser.get_format_instructions()
-        chain = prompt | self.llm
+        chain = prompt | self.chat_model
 
         response = chain.invoke(
             {

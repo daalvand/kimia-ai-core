@@ -11,7 +11,7 @@ class BioRequest(BaseModel):
         None, description="Refine the prompt/idea", examples=["Please use a more playful tone and include emojis"]
     )
     number: int = Field(1, gt=0, description="Number of bios to generate", examples=[2])
-
+    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.OPENAI_GPT_4O_MINI])
 
 class ResponseMeta(BaseModel):
     billing_info: Tokens
@@ -32,4 +32,3 @@ class BioResponse(BaseModel):
     )
     meta: ResponseMeta
     model_config = ConfigDict(arbitrary_types_allowed=True)
-    ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.OPENAI_GPT_4O_MINI])
