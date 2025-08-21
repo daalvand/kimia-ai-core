@@ -1,12 +1,11 @@
 from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser, ResponseSchema
-from langchain_community.callbacks import get_openai_callback
 
 from app.models.common import Language
 from app.prompts.tagline_generator_prompts import TAGLINE_TEMPLATE
 from app.services.llm import LLMClient
-from app.utils.billing import TokenTracker
+from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
@@ -47,25 +46,25 @@ class TaglineGenerator:
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.llm
 
-        with get_openai_callback() as cb:
-            response = chain.invoke(
-                {
-                    "brand_model": formatted_brand_model,
-                    "refine": refine,
-                    "number": input_data["number"],
-                    "language": language,
-                    "format_instructions": format_instructions,
-                }
-            )
+        response = chain.invoke(
+            {
+                "brand_model": formatted_brand_model,
+                "refine": refine,
+                "number": input_data["number"],
+                "language": language,
+                "format_instructions": format_instructions,
+            }
+        )
 
         parsed = output_parser.parse(response.content)
         if not isinstance(parsed.get("taglines", []), list):
             raise ValueError("Invalid response format. Expected a list of taglines.")
 
+        usage = UsageExtractor.extract(response)
         self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
         )
         return parsed["taglines"]

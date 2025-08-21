@@ -81,10 +81,10 @@ class ExecuteCommand:
         prompt = self._build_prompt(key, input_type)
 
         chain = prompt | self.chat_model
-        raw_response    = chain.invoke({**input_data, "format_instructions": format_instructions})
-        parsed = self._safe_parse_response(raw_response, parser)
+        response = chain.invoke({**input_data, "format_instructions": format_instructions})
+        parsed   = self._safe_parse_response(response, parser)
 
-        usage = UsageExtractor.extract(raw_response)
+        usage = UsageExtractor.extract(response)
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

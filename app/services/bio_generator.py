@@ -1,12 +1,11 @@
 from typing import Dict, Any
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
-from langchain_community.callbacks import get_openai_callback
 from langchain_core.language_models import BaseChatModel
 
 from app.prompts.bio_generator_prompts import BIO_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.llm import LLMClient
-from app.utils.billing import TokenTracker
+from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.inputs import get_language_from_input_brand_model
 from config import Config
 
@@ -32,22 +31,23 @@ class BioGenerator:
         language = get_language_from_input_brand_model(input_data)
         chain = prompt | self.chat_model
 
-        with get_openai_callback() as cb:
-            response = chain.invoke(
-                {
-                    "brand_model": brand_model,
-                    "refine": input_data.get("refine", ""),
-                    "number": input_data["number"],
-                    "language": language,
-                    "format_instructions": format_instructions,
-                }
-            )
+        response = chain.invoke(
+            {
+                "brand_model": brand_model,
+                "refine": input_data.get("refine", ""),
+                "number": input_data["number"],
+                "language": language,
+                "format_instructions": format_instructions,
+            }
+        )
+
+        usage = UsageExtractor.extract(response)
 
         self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
         )
 
         parsed = output_parser.parse(response.content)

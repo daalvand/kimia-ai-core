@@ -1,7 +1,6 @@
 from typing import Any, Dict, List
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
 from langchain.output_parsers import StructuredOutputParser
-from langchain_community.callbacks import get_openai_callback
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain.chains import create_retrieval_chain
 from langchain_core.language_models import BaseChatModel
@@ -10,7 +9,7 @@ from langchain_core.retrievers import BaseRetriever
 from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
-from app.utils.billing import TokenTracker
+from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
@@ -68,13 +67,13 @@ class IdeaGenerator:
         prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{input}")])
 
         chain = create_retrieval_chain(retriever, create_stuff_documents_chain(self.chat_model, prompt))
-        with get_openai_callback() as cb:
-            results = chain.invoke({"input": query})
+        results = chain.invoke({"input": query})
+        usage = UsageExtractor.extract(results)
         self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
         )
         answer = results["answer"].strip()
         if "The context does not provide information" in answer or "The context provided does not contain" in answer:
@@ -103,26 +102,27 @@ class IdeaGenerator:
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.chat_model
 
-        with get_openai_callback() as cb:
-            response = chain.invoke(
-                {
-                    "context": input_data["context"],
-                    "knowledge_base_info": knowledge_info,
-                    "refine": input_data["refine"],
-                    "number": input_data["number"],
-                    "brand_model": formatted_brand_model,
-                    "language": input_data["post_language"],
-                    "platform": input_data["post_platform"],
-                    "format_instructions": format_instructions,
-                }
-            )
+        response = chain.invoke(
+            {
+                "context": input_data["context"],
+                "knowledge_base_info": knowledge_info,
+                "refine": input_data["refine"],
+                "number": input_data["number"],
+                "brand_model": formatted_brand_model,
+                "language": input_data["post_language"],
+                "platform": input_data["post_platform"],
+                "format_instructions": format_instructions,
+            }
+        )
         parsed = output_parser.parse(response.content)
         if not isinstance(parsed.get("ideas", []), list):
             raise ValueError("Invalid response format")
+
+        usage = UsageExtractor.extract(response)
         self.tracker.update(
-            input_tokens=cb.prompt_tokens,
-            output_tokens=cb.completion_tokens,
-            total_tokens=cb.total_tokens,
-            total_cost=cb.total_cost,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
         )
         return parsed["ideas"]
