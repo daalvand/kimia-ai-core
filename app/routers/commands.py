@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.middleware.auth import get_api_key
+from app.services.logging import api_logger
 from app.models.commands import (
     WritingRequest,
     EditLengthRequest,
@@ -33,7 +34,27 @@ def _handle_request(inputs: BaseRequest, command: str):
 
 @router.post("/writing", response_model=CommandResponse)
 def writing(inputs: WritingRequest):
-    return _handle_request(inputs, "writing")
+    # Log API call
+    api_logger.log_api_call(
+        endpoint="/api/v1/commands/writing",
+        method="POST",
+        input_data=inputs.model_dump(),
+        output_data={"status": "processing"},
+        user_id="api_user"
+    )
+    
+    result = _handle_request(inputs, "writing")
+    
+    # Update log with result
+    api_logger.log_api_call(
+        endpoint="/api/v1/commands/writing",
+        method="POST",
+        input_data=inputs.model_dump(),
+        output_data={"status": "completed", "result": result},
+        user_id="api_user"
+    )
+    
+    return result
 
 
 @router.post("/edit_length", response_model=CommandResponse)

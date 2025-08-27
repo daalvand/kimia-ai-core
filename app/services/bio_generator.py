@@ -5,6 +5,7 @@ from langchain_core.language_models import BaseChatModel
 
 from app.prompts.bio_generator_prompts import BIO_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.llm import LLMClient
+from app.services.logging import ai_logger
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.inputs import get_language_from_input_brand_model
 from config import Config
@@ -42,6 +43,16 @@ class BioGenerator:
         )
 
         usage = UsageExtractor.extract(response)
+
+        # Log AI call
+        ai_logger.log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=str(prompt),
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost
+        )
 
         self.tracker.update(
             input_tokens=usage.input_tokens,

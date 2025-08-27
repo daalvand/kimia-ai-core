@@ -18,6 +18,7 @@ class Config:
     STORAGE_PATH = ROOT_PATH / "storage"
     DOCUMENT_PATH = ROOT_PATH / "documents"
     DATABASE_PATH = ROOT_PATH / "database"
+    LOGS_PATH = STORAGE_PATH / "logs"
     AI_USAGE_LOG_DB = f"{DATABASE_PATH}/ai_usage_logs.db"
 
     LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai")

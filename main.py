@@ -10,6 +10,7 @@ from app.routers.commands import router as commands_router
 from app.routers.brand_models import router as brand_models_router
 from app.routers.contents import router as contents_router
 from app.web.home import router as home_router
+from app.middleware.logging_middleware import LoggingMiddleware
 from config import Config
 
 settings = Config()
@@ -28,6 +29,9 @@ app = FastAPI(
         Exception: generic_exception_handler,
     },
 )
+
+# Add middleware for logging
+app.add_middleware(LoggingMiddleware)
 
 app.include_router(brand_models_router, prefix="/api/v1")
 app.include_router(contents_router, prefix="/api/v1")

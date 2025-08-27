@@ -8,6 +8,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 from app.models.common import AiModel
+from app.services.logging.ai_logger import ai_logger
 from config import Config
 
 
@@ -57,6 +58,8 @@ class LLMClient:
                     instance._config = config
                     instance._validate_config()
                     instance._callback_handler = FileCallbackHandler(filename=config.AI_USAGE_LOG_DB)
+                    # Add simple logger
+                    instance._ai_logger = ai_logger
                     cls._instance = instance
         return cls._instance
 
@@ -95,7 +98,7 @@ class LLMClient:
         params: dict[str, Any] = {
             "model": model,
             "temperature": temperature,
-            "callbacks": [self._callback_handler],
+            "callbacks": [self._callback_handler, self._ai_logger],
         }
         if provider == "openai":
             params["api_key"] = self._config.OPENAI_API_KEY
