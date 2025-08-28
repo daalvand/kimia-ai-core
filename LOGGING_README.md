@@ -195,14 +195,16 @@ storage/
 
 ### In services (Complete Request Logging)
 ```python
-from app.services.logging import request_logger
+from app.services.logging.request_context import get_current_request_id
 
-# In bio_generator service
-def generate_bio(self, input_data: Dict[str, Any], request_id: str = None):
+# In any service (bio_generator, idea_generator, caption_generator, etc.)
+def generate_content(self, input_data: Dict[str, Any]):
     # ... existing code ...
     
-    # Add AI call to request log if request_id is provided
+    # Get request_id from context and add AI call to log
+    request_id = get_current_request_id()
     if request_id:
+        from app.services.logging import request_logger
         request_logger.add_ai_call(
             request_id=request_id,
             model=str(input_data.get("ai_model", "unknown")),
@@ -225,16 +227,22 @@ def create_bio(inputs: BioRequest):
         endpoint="/api/v1/bio",
         method="POST",
         user_id=extract_user_id(request)
-    ) as request_id:
+    ) as req_id:
         
         # Add input data
-        request_logger.add_input_data(request_id, inputs.model_dump())
+        request_logger.add_input_data(req_id, inputs.model_dump())
         
-        # Call service with request_id
-        result = bio_service.generate_bio(inputs, request_id=request_id)
+        # Call service (no need to pass request_id - it's automatic!)
+        result = bio_service.generate_bio(inputs)
         
         # Add output data
-        request_logger.add_output_data(request_id, {"result": result})
+        request_logger.add_output_data(req_id, {"result": result})
         
         return result
+```
+
+### Automatic Logging (Recommended)
+```python
+# No need to modify services! Just use the context manager in routers
+# All AI calls are automatically logged when using the middleware
 ```

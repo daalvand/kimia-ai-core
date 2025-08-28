@@ -7,6 +7,7 @@ from langchain_core.language_models import BaseChatModel
 from app.prompts.document_to_text_prompts import DOCUMENT_TO_TEXT_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.document_loader import DocumentLoader
 from app.services.llm import LLMClient
+from app.services.logging.request_context import get_current_request_id
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.inputs import convert_input_post_config
 from config import Config
@@ -85,6 +86,20 @@ class DocumentToText:
             raise ValueError("Invalid response format. Expected a non-empty text string.")
 
         usage = UsageExtractor.extract(response)
+        
+        request_id = get_current_request_id()
+        if request_id:
+            from app.services.logging import request_logger
+            request_logger.add_ai_call(
+                request_id=request_id,
+                model=str(input_data.get("ai_model", "unknown")),
+                prompt=str(prompt),
+                response=response.content,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                cost=usage.total_cost
+            )
+        
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

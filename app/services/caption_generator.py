@@ -5,6 +5,7 @@ from langchain_core.language_models import BaseChatModel
 
 from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE, RESPONSE_SCHEMAS, get_word_count_description
 from app.services.llm import LLMClient
+from app.services.logging.request_context import get_current_request_id
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
@@ -76,7 +77,20 @@ class CaptionGenerator:
             raise ValueError("Invalid response format. Expected a list of captions.")
 
         usage = UsageExtractor.extract(response)
-
+        
+        request_id = get_current_request_id()
+        if request_id:
+            from app.services.logging import request_logger
+            request_logger.add_ai_call(
+                request_id=request_id,
+                model=str(input_data.get("ai_model", "unknown")),
+                prompt=str(prompt),
+                response=response.content,
+                input_tokens=usage.input_tokens,
+                output_tokens=usage.output_tokens,
+                cost=usage.total_cost
+            )
+        
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

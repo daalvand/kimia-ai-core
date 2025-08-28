@@ -3,6 +3,10 @@
 Demo of the complete logging system with execute_command
 """
 
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from app.services.logging import request_logger
 from app.services.execute_command import ExecuteCommand
 
@@ -45,7 +49,7 @@ def demo_complete_system():
             executor = ExecuteCommand()
             
             # Execute command with request_id (using hashtags which doesn't need type)
-            result = executor.execute_command("hashtags", input_data, request_id)
+            result = executor.execute_command("hashtags", input_data)
             
             print(f"   🤖 AI call completed with {len(result.data)} outputs")
             

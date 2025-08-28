@@ -4,6 +4,10 @@
 """
 
 import time
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from app.services.logging import api_logger, ai_logger, general_logger
 
 def demo_logging():

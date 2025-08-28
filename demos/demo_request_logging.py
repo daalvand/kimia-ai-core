@@ -3,6 +3,10 @@
 Demo of the new request logging system
 """
 
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from app.services.logging import request_logger
 
 def demo_request_logging():
