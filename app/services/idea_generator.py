@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
 from langchain.output_parsers import StructuredOutputParser
 from langchain.chains.combine_documents import create_stuff_documents_chain
@@ -18,7 +18,7 @@ from config import Config
 
 class IdeaGenerator:
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
-        self.chat_model: BaseChatModel or None = None
+        self.chat_model: Optional[BaseChatModel] = None
         self.tracker: TokenTracker = tracker or TokenTracker()
         self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
