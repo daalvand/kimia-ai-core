@@ -71,8 +71,7 @@ class IdeaGenerator:
         chain = create_retrieval_chain(retriever, create_stuff_documents_chain(self.chat_model, prompt))
         results = chain.invoke({"input": query})
         usage = UsageExtractor.extract(results)
-        
-        from app.services.logging import log_ai_call
+
         log_ai_call(
             model="knowledge_base_retrieval",
             prompt=prompt,
@@ -80,9 +79,9 @@ class IdeaGenerator:
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
             cost=usage.total_cost,
-            input=query
+            input=query,
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
@@ -133,7 +132,7 @@ class IdeaGenerator:
             raise ValueError("Invalid response format")
 
         usage = UsageExtractor.extract(response)
-        
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=prompt,
@@ -148,9 +147,9 @@ class IdeaGenerator:
             brand_model=formatted_brand_model,
             language=input_data["post_language"],
             platform=input_data["post_platform"],
-            format_instructions=format_instructions
+            format_instructions=format_instructions,
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

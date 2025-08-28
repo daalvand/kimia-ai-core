@@ -9,6 +9,7 @@ from logging.handlers import RotatingFileHandler
 
 from config import Config
 
+
 class RequestLogger:
     def __init__(self, log_file: str = None, max_bytes: int = 10_000_000, backup_count: int = 5):
         if log_file is None:
@@ -24,7 +25,9 @@ class RequestLogger:
         self.logger.setLevel(logging.INFO)
         self.logger.addHandler(handler)
 
-    def start_request(self, request_id: str = None, endpoint: str = None, method: str = None, user_id: str = None) -> str:
+    def start_request(
+        self, request_id: str = None, endpoint: str = None, method: str = None, user_id: str = None
+    ) -> str:
         if request_id is None:
             request_id = str(uuid.uuid4())
         self._active_requests[request_id] = {
@@ -37,7 +40,7 @@ class RequestLogger:
             "ai_calls": [],
             "output_data": {},
             "processing_time": None,
-            "status": "processing"
+            "status": "processing",
         }
         return request_id
 
@@ -45,8 +48,16 @@ class RequestLogger:
         if request_id in self._active_requests:
             self._active_requests[request_id]["input_data"].update(data)
 
-    def add_ai_call(self, request_id: str, model: str, prompt: str, response: str,
-                    input_tokens: Optional[int] = None, output_tokens: Optional[int] = None, cost: Optional[float] = None) -> None:
+    def add_ai_call(
+        self,
+        request_id: str,
+        model: str,
+        prompt: str,
+        response: str,
+        input_tokens: Optional[int] = None,
+        output_tokens: Optional[int] = None,
+        cost: Optional[float] = None,
+    ) -> None:
         if request_id in self._active_requests:
             ai_call = {
                 "model": model,
@@ -55,7 +66,7 @@ class RequestLogger:
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
                 "cost": cost,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
             }
             self._active_requests[request_id]["ai_calls"].append(ai_call)
 
@@ -87,7 +98,7 @@ class RequestLogger:
             "total_ai_calls": len(request_log["ai_calls"]),
             "total_input_tokens": sum(call.get("input_tokens", 0) for call in request_log["ai_calls"]),
             "total_output_tokens": sum(call.get("output_tokens", 0) for call in request_log["ai_calls"]),
-            "total_cost": sum(call.get("cost", 0) for call in request_log["ai_calls"])
+            "total_cost": sum(call.get("cost", 0) for call in request_log["ai_calls"]),
         }
 
         self.logger.info(json.dumps(final_log, ensure_ascii=False))
@@ -102,5 +113,6 @@ class RequestLogger:
         except Exception as e:
             self.complete_request(request_id, status="error", error_message=str(e))
             raise
+
 
 request_logger = RequestLogger()

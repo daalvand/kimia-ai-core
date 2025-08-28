@@ -2,7 +2,7 @@ import contextvars
 from typing import Optional
 
 # Context variable to store request_id across the application
-request_id_context = contextvars.ContextVar('request_id', default=None)
+request_id_context = contextvars.ContextVar("request_id", default=None)
 
 
 def get_current_request_id() -> Optional[str]:

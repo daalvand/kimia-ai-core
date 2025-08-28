@@ -60,6 +60,7 @@ class TokenTracker:
             total_cost=self.total_cost,
         )
 
+
 class UsageExtractor:
     """
     Provider-agnostic usage extractor.

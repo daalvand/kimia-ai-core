@@ -66,7 +66,7 @@ class TaglineGenerator:
             raise ValueError("Invalid response format. Expected a list of taglines.")
 
         usage = UsageExtractor.extract(response)
-        
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=prompt,
@@ -78,9 +78,9 @@ class TaglineGenerator:
             refine=refine,
             number=input_data["number"],
             language=language,
-            format_instructions=format_instructions
+            format_instructions=format_instructions,
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

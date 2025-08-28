@@ -36,23 +36,17 @@ def _handle_request(inputs: BaseRequest, command: str):
 def writing(inputs: WritingRequest):
     # Use context manager for automatic request logging
     with request_logger.log_request(
-        endpoint="/api/v1/commands/writing",
-        method="POST",
-        user_id="api_user"
+        endpoint="/api/v1/commands/writing", method="POST", user_id="api_user"
     ) as request_id:
-        
         # Add input data
         request_logger.add_input_data(request_id, inputs.model_dump())
-        
+
         # Execute command
         result = _handle_request(inputs, "writing")
-        
+
         # Add output data
-        request_logger.add_output_data(request_id, {
-            "status": "completed",
-            "result": result
-        })
-        
+        request_logger.add_output_data(request_id, {"status": "completed", "result": result})
+
         return result
 
 
@@ -60,23 +54,17 @@ def writing(inputs: WritingRequest):
 def edit_length(inputs: EditLengthRequest):
     # Use context manager for automatic request logging
     with request_logger.log_request(
-        endpoint="/api/v1/commands/edit_length",
-        method="POST",
-        user_id="api_user"
+        endpoint="/api/v1/commands/edit_length", method="POST", user_id="api_user"
     ) as request_id:
-        
         # Add input data
         request_logger.add_input_data(request_id, inputs.model_dump())
-        
+
         # Execute command
         result = _handle_request(inputs, "edit_length")
-        
+
         # Add output data
-        request_logger.add_output_data(request_id, {
-            "status": "completed",
-            "result": result
-        })
-        
+        request_logger.add_output_data(request_id, {"status": "completed", "result": result})
+
         return result
 
 

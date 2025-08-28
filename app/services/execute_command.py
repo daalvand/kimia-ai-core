@@ -84,10 +84,10 @@ class ExecuteCommand:
 
         chain = prompt | self.chat_model
         response = chain.invoke({**input_data, "format_instructions": format_instructions})
-        parsed   = self._safe_parse_response(response, parser)
+        parsed = self._safe_parse_response(response, parser)
 
         usage = UsageExtractor.extract(response)
-        
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=prompt,
@@ -95,9 +95,9 @@ class ExecuteCommand:
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
             cost=usage.total_cost,
-            **{**input_data, "format_instructions": format_instructions}
+            **{**input_data, "format_instructions": format_instructions},
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

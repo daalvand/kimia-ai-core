@@ -93,7 +93,7 @@ class Language(str, Enum):
     ICELANDIC = "icelandic"
     WELSH = "welsh"
     TATAR = "tatar"
-    MACEDONIAN = "macedonian" 
+    MACEDONIAN = "macedonian"
 
 
 class Platform(str, Enum):
@@ -152,28 +152,29 @@ class QueryParams(BaseModel):
     )
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+
 class AiModel(str, Enum):
-    OPENAI_GPT_5                   = "openai_gpt_5"                    # openai/gpt-5
-    OPENAI_GPT_5_MINI              = "openai_gpt_5_mini"              # openai/gpt-5-mini
-    OPENAI_GPT_4O_MINI             = "openai_gpt_4o_mini"             # openai/gpt-4o-mini
-    OPENAI_GPT_5_NANO              = "openai_gpt_5_nano"              # openai/gpt-5-nano
-    ANTHROPIC_CLAUDE_SONNET_4      = "anthropic_claude_sonnet_4"      # anthropic/claude-sonnet-4
-    ANTHROPIC_CLAUDE_3_5_HAIKU     = "anthropic_claude_3_5_haiku"     # anthropic/claude-3.5-haiku
-    GOOGLE_GEMINI_2_5_PRO          = "google_gemini_2_5_pro"          # google/gemini-2.5-pro
-    GOOGLE_GEMINI_2_5_FLASH        = "google_gemini_2_5_flash"        # google/gemini-2.5-flash
-    GOOGLE_GEMINI_2_5_FLASH_LITE   = "google_gemini_2_5_flash_lite"   # google/gemini-2.5-flash-lite
-    XAI_GROK_4                     = "xai_grok_4"                     # x-ai/grok-4
-    PERPLEXITY_SONAR_DEEP_RESEARCH = "perplexity_sonar_deep_research" # perplexity/sonar-deep-research
-    PERPLEXITY_SONAR               = "perplexity_sonar"               # perplexity/sonar
-    MOONSHOTAI_KIMI_K2             = "moonshotai_kimi_k2"             # moonshotai/kimi-k2
-    DEEPSEEK_R1                    = "deepseek_r1"                    # deepseek/deepseek-r1
-    DEEPSEEK_R1_DISTILL_LLAMA      = "deepseek_r1_distill_llama"      # deepseek/deepseek-r1-distill-llama-70b
-    DEEPSEEK_V3                    = "deepseek_v3"                    # deepseek/deepseek-chat-v3-0324
-    QWEN3                          = "qwen3"                          # qwen/qwen3-235b-a22b-2507
-    QWEN_TURBO                     = "qwen_turbo"                     # qwen/qwen-turbo
-    MISTRAL_MEDIUM_3_1             = "mistral_medium_3_1"             # mistralai/mistral-medium-3.1
-    MISTRAL_SMALL_3_2              = "mistral_small_3_2"              # mistralai/mistral-small-3.2-24b-instruct
-    META_LLAMA_4_MAVERICK          = "meta_llama_4_maverick"          # meta-llama/llama-4-maverick
-    META_LLAMA_4_SCOUT             = "meta_llama_4_scout"             # meta-llama/llama-4-scout
-    META_LLAMA_3_3                 = "meta_llama_3_3"                 # meta-llama/llama-3.3-70b-instruct
-    Z_AI_GLM_4_5                   = "z_ai_glm_4_5"                   # z-ai/glm-4.5
+    OPENAI_GPT_5 = "openai_gpt_5"  # openai/gpt-5
+    OPENAI_GPT_5_MINI = "openai_gpt_5_mini"  # openai/gpt-5-mini
+    OPENAI_GPT_4O_MINI = "openai_gpt_4o_mini"  # openai/gpt-4o-mini
+    OPENAI_GPT_5_NANO = "openai_gpt_5_nano"  # openai/gpt-5-nano
+    ANTHROPIC_CLAUDE_SONNET_4 = "anthropic_claude_sonnet_4"  # anthropic/claude-sonnet-4
+    ANTHROPIC_CLAUDE_3_5_HAIKU = "anthropic_claude_3_5_haiku"  # anthropic/claude-3.5-haiku
+    GOOGLE_GEMINI_2_5_PRO = "google_gemini_2_5_pro"  # google/gemini-2.5-pro
+    GOOGLE_GEMINI_2_5_FLASH = "google_gemini_2_5_flash"  # google/gemini-2.5-flash
+    GOOGLE_GEMINI_2_5_FLASH_LITE = "google_gemini_2_5_flash_lite"  # google/gemini-2.5-flash-lite
+    XAI_GROK_4 = "xai_grok_4"  # x-ai/grok-4
+    PERPLEXITY_SONAR_DEEP_RESEARCH = "perplexity_sonar_deep_research"  # perplexity/sonar-deep-research
+    PERPLEXITY_SONAR = "perplexity_sonar"  # perplexity/sonar
+    MOONSHOTAI_KIMI_K2 = "moonshotai_kimi_k2"  # moonshotai/kimi-k2
+    DEEPSEEK_R1 = "deepseek_r1"  # deepseek/deepseek-r1
+    DEEPSEEK_R1_DISTILL_LLAMA = "deepseek_r1_distill_llama"  # deepseek/deepseek-r1-distill-llama-70b
+    DEEPSEEK_V3 = "deepseek_v3"  # deepseek/deepseek-chat-v3-0324
+    QWEN3 = "qwen3"  # qwen/qwen3-235b-a22b-2507
+    QWEN_TURBO = "qwen_turbo"  # qwen/qwen-turbo
+    MISTRAL_MEDIUM_3_1 = "mistral_medium_3_1"  # mistralai/mistral-medium-3.1
+    MISTRAL_SMALL_3_2 = "mistral_small_3_2"  # mistralai/mistral-small-3.2-24b-instruct
+    META_LLAMA_4_MAVERICK = "meta_llama_4_maverick"  # meta-llama/llama-4-maverick
+    META_LLAMA_4_SCOUT = "meta_llama_4_scout"  # meta-llama/llama-4-scout
+    META_LLAMA_3_3 = "meta_llama_3_3"  # meta-llama/llama-3.3-70b-instruct
+    Z_AI_GLM_4_5 = "z_ai_glm_4_5"  # z-ai/glm-4.5

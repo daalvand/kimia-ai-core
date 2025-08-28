@@ -78,7 +78,7 @@ class CaptionGenerator:
             raise ValueError("Invalid response format. Expected a list of captions.")
 
         usage = UsageExtractor.extract(response)
-        
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=prompt,
@@ -98,9 +98,9 @@ class CaptionGenerator:
             number=input_data["number"],
             length=get_word_count_description(input_data["post_length"]),
             target=input_data["post_language"],
-            format_instructions=format_instructions
+            format_instructions=format_instructions,
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

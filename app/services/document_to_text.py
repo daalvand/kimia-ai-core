@@ -87,7 +87,7 @@ class DocumentToText:
             raise ValueError("Invalid response format. Expected a non-empty text string.")
 
         usage = UsageExtractor.extract(response)
-        
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=prompt,
@@ -101,9 +101,9 @@ class DocumentToText:
             post_hashtags=post_config.get("flags", {}).get("hashtags"),
             post_language=post_config.get("language"),
             post_platform=post_config.get("platform"),
-            format_instructions=format_instructions
+            format_instructions=format_instructions,
         )
-        
+
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,

@@ -56,7 +56,7 @@ class BioGenerator:
             refine=input_data.get("refine", ""),
             number=input_data["number"],
             language=language,
-            format_instructions=format_instructions
+            format_instructions=format_instructions,
         )
 
         self.tracker.update(

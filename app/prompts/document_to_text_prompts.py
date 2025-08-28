@@ -26,9 +26,5 @@ Return your answer strictly as a JSON object following these instructions:
 """
 
 RESPONSE_SCHEMAS = [
-    ResponseSchema(
-        name="text", 
-        description="The converted document text as a single string", 
-        type="string"
-    )
+    ResponseSchema(name="text", description="The converted document text as a single string", type="string")
 ]
