@@ -5,7 +5,8 @@ from langchain_core.language_models import BaseChatModel
 
 from app.prompts.caption_generator_prompts import CAPTION_TEMPLATE, RESPONSE_SCHEMAS, get_word_count_description
 from app.services.llm import LLMClient
-from app.services.logging.request_context import get_current_request_id
+from app.services.logging import log_ai_call
+
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
@@ -78,18 +79,27 @@ class CaptionGenerator:
 
         usage = UsageExtractor.extract(response)
         
-        request_id = get_current_request_id()
-        if request_id:
-            from app.services.logging import request_logger
-            request_logger.add_ai_call(
-                request_id=request_id,
-                model=str(input_data.get("ai_model", "unknown")),
-                prompt=str(prompt),
-                response=response.content,
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cost=usage.total_cost
-            )
+        log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=prompt,
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            brand_model=formatted_brand_model,
+            context=input_data["context"],
+            ideas=input_data["ideas"],
+            refine=input_data["refine"],
+            post_length=input_data["post_length"],
+            post_emojis=input_data["post_emojis"],
+            post_hashtags=input_data["post_hashtags"],
+            post_language=input_data["post_language"],
+            post_platform=input_data["post_platform"],
+            number=input_data["number"],
+            length=get_word_count_description(input_data["post_length"]),
+            target=input_data["post_language"],
+            format_instructions=format_instructions
+        )
         
         self.tracker.update(
             input_tokens=usage.input_tokens,

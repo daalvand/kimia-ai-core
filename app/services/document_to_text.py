@@ -7,7 +7,8 @@ from langchain_core.language_models import BaseChatModel
 from app.prompts.document_to_text_prompts import DOCUMENT_TO_TEXT_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.document_loader import DocumentLoader
 from app.services.llm import LLMClient
-from app.services.logging.request_context import get_current_request_id
+from app.services.logging import log_ai_call
+
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.inputs import convert_input_post_config
 from config import Config
@@ -87,18 +88,21 @@ class DocumentToText:
 
         usage = UsageExtractor.extract(response)
         
-        request_id = get_current_request_id()
-        if request_id:
-            from app.services.logging import request_logger
-            request_logger.add_ai_call(
-                request_id=request_id,
-                model=str(input_data.get("ai_model", "unknown")),
-                prompt=str(prompt),
-                response=response.content,
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cost=usage.total_cost
-            )
+        log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=prompt,
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            document=input_data.get("document"),
+            post_length=post_config.get("length"),
+            post_emojis=post_config.get("flags", {}).get("emojis"),
+            post_hashtags=post_config.get("flags", {}).get("hashtags"),
+            post_language=post_config.get("language"),
+            post_platform=post_config.get("platform"),
+            format_instructions=format_instructions
+        )
         
         self.tracker.update(
             input_tokens=usage.input_tokens,

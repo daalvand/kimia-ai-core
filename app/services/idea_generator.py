@@ -9,7 +9,8 @@ from langchain_core.retrievers import BaseRetriever
 from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE, RESPONSE_SCHEMAS
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
-from app.services.logging.request_context import get_current_request_id
+from app.services.logging import log_ai_call
+
 from app.utils.billing import TokenTracker, UsageExtractor
 from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
@@ -71,18 +72,16 @@ class IdeaGenerator:
         results = chain.invoke({"input": query})
         usage = UsageExtractor.extract(results)
         
-        request_id = get_current_request_id()
-        if request_id:
-            from app.services.logging import request_logger
-            request_logger.add_ai_call(
-                request_id=request_id,
-                model="knowledge_base_retrieval",
-                prompt=f"Query: {query}",
-                response=results["answer"],
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cost=usage.total_cost
-            )
+        from app.services.logging import log_ai_call
+        log_ai_call(
+            model="knowledge_base_retrieval",
+            prompt=prompt,
+            response=results["answer"],
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            input=query
+        )
         
         self.tracker.update(
             input_tokens=usage.input_tokens,
@@ -135,18 +134,22 @@ class IdeaGenerator:
 
         usage = UsageExtractor.extract(response)
         
-        request_id = get_current_request_id()
-        if request_id:
-            from app.services.logging import request_logger
-            request_logger.add_ai_call(
-                request_id=request_id,
-                model=str(input_data.get("ai_model", "unknown")),
-                prompt=str(prompt),
-                response=response.content,
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cost=usage.total_cost
-            )
+        log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=prompt,
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            context=input_data["context"],
+            knowledge_base_info=knowledge_info,
+            refine=input_data["refine"],
+            number=input_data["number"],
+            brand_model=formatted_brand_model,
+            language=input_data["post_language"],
+            platform=input_data["post_platform"],
+            format_instructions=format_instructions
+        )
         
         self.tracker.update(
             input_tokens=usage.input_tokens,

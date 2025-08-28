@@ -9,7 +9,8 @@ from app.models.common import SuccessResponse
 from app.prompts.command_prompts import Prompts, RESPONSE_SCHEMAS
 from config import Config
 from app.services.llm import LLMClient
-from app.services.logging.request_context import get_current_request_id
+from app.services.logging import log_ai_call
+
 from app.utils.billing import TokenTracker, UsageExtractor
 
 
@@ -87,19 +88,15 @@ class ExecuteCommand:
 
         usage = UsageExtractor.extract(response)
         
-        # Get request_id from context and add AI call to log
-        request_id = get_current_request_id()
-        if request_id:
-            from app.services.logging import request_logger
-            request_logger.add_ai_call(
-                request_id=request_id,
-                model=str(input_data.get("ai_model", "unknown")),
-                prompt=str(prompt),
-                response=response.content,
-                input_tokens=usage.input_tokens,
-                output_tokens=usage.output_tokens,
-                cost=usage.total_cost
-            )
+        log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=prompt,
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            **{**input_data, "format_instructions": format_instructions}
+        )
         
         self.tracker.update(
             input_tokens=usage.input_tokens,
