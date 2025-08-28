@@ -1,26 +1,63 @@
-# Simple Logging System for Kimia AI
+# Advanced Request Logging System for Kimia AI
 
 ## What gets logged?
 
-### 1. API Calls (Automatic)
-- All API calls are logged automatically
-- Includes: endpoint, method, input data, output data, processing time
-- File: `api_calls.log`
+### 1. Complete Request Logging (Recommended)
+- **All information in one row per API call**
+- Includes: endpoint, method, input/output data, AI details, tokens, cost, performance
+- File: `complete_requests.log`
 
-### 2. AI Calls (Automatic)
-- All AI calls are logged automatically
-- Includes: model, prompts, input and output tokens
-- File: `ai_calls.log`
+### 2. Separate Logging (Legacy)
+- API calls: `api_calls.log`
+- AI calls: `ai_calls.log`
+- General: `general.log`
 
 ## How to use
 
-### For API Calls
-No action needed! Everything is automatic.
+### For Complete Request Logging (Recommended)
+```python
+from app.services.logging import request_logger
 
-### For AI Calls
-No action needed! Everything is automatic.
+# Method 1: Manual logging
+request_id = request_logger.start_request(
+    endpoint="/api/v1/bio",
+    method="POST",
+    user_id="user_123"
+)
 
-### For manual logging
+# Add input data
+request_logger.add_input_data(request_id, {"brand": "TechCorp"})
+
+# Add AI call
+request_logger.add_ai_call(
+    request_id=request_id,
+    model="gpt-4",
+    prompt="Generate bio",
+    response="TechCorp is...",
+    input_tokens=10,
+    output_tokens=25,
+    cost=0.002
+)
+
+# Add output data
+request_logger.add_output_data(request_id, {"bios": ["Bio 1", "Bio 2"]})
+
+# Complete request
+request_logger.complete_request(request_id, status="completed")
+
+# Method 2: Context manager (easier)
+with request_logger.log_request(
+    endpoint="/api/v1/test",
+    method="POST",
+    user_id="user_456"
+) as req_id:
+    # Add data as needed
+    request_logger.add_input_data(req_id, {"key": "value"})
+    # Request automatically completed when exiting context
+```
+
+### For Separate Logging (Legacy)
+No action needed! Everything is automatic.
 ```python
 from app.services.logging import api_logger, ai_logger
 
@@ -77,6 +114,15 @@ ai_logger.log_call({
 ```
 
 ## Benefits
+
+### Complete Request Logging (🎯 Recommended)
+- ✅ **All information in one row per API call**
+- ✅ Perfect for analytics and monitoring
+- ✅ Easy to import to databases (SQLite, PostgreSQL, etc.)
+- ✅ Structured data for machine learning
+- ✅ Complete audit trail
+
+### General Benefits
 - ✅ Simple and practical
 - ✅ No unnecessary complexity
 - ✅ Uses langchain callbacks
@@ -87,50 +133,108 @@ ai_logger.log_call({
 ## Configuration
 Log files are stored in the `storage/logs/` folder.
 
+## Example Output
+
+### Complete Request Log (One row per API call)
+```json
+{
+  "timestamp": "2024-01-01T12:00:00",
+  "request_id": "uuid-123",
+  "endpoint": "/api/v1/bio",
+  "method": "POST",
+  "user_id": "user_123",
+  "status": "completed",
+  "processing_time": 2.3,
+  "input_data": {"brand_model": {"name": "TechCorp"}},
+  "ai_calls": [
+    {
+      "model": "gpt-4",
+      "prompt": "Generate brand bio for TechCorp",
+      "response": "TechCorp is a leading technology company...",
+      "input_tokens": 15,
+      "output_tokens": 45,
+      "cost": 0.004,
+      "timestamp": "2024-01-01T12:00:00"
+    }
+  ],
+  "output_data": {"bios": ["TechCorp is..."]},
+  "error_message": null,
+  "total_ai_calls": 1,
+  "total_input_tokens": 15,
+  "total_output_tokens": 45,
+  "total_cost": 0.004
+}
+```
+
+**Perfect for:**
+- 📊 Analytics dashboards
+- 💰 Cost tracking
+- 🔍 Performance monitoring
+- 📈 Usage statistics
+- 🗄️ Database import
+
 ## File structure
 
 ```
 storage/
 └── logs/
-    ├── api_calls.log      # API calls log
-    ├── ai_calls.log       # AI calls log
-    └── general.log        # General log
+    ├── complete_requests.log  # 🎯 COMPLETE LOGS (Recommended)
+    ├── api_calls.log          # API calls log (Legacy)
+    ├── ai_calls.log           # AI calls log (Legacy)
+    └── general.log            # General log (Legacy)
 ```
 
 ## How to enable
 
-1. **API Logging**: Automatic with middleware
-2. **AI Logging**: Automatic with langchain callbacks
-3. **Manual Logging**: Direct use of loggers
+1. **Complete Request Logging**: Automatic with middleware + manual enhancement
+2. **API Logging**: Automatic with middleware
+3. **AI Logging**: Automatic with langchain callbacks
+4. **Manual Logging**: Direct use of loggers
 
 ## Practical examples
 
-### In services
+### In services (Complete Request Logging)
 ```python
-from app.services.logging import ai_logger
+from app.services.logging import request_logger
 
 # In bio_generator service
-ai_logger.log_ai_call(
-    model="gpt-4",
-    prompt=prompt,
-    response=response.content,
-    input_tokens=usage.input_tokens,
-    output_tokens=usage.output_tokens,
-    cost=usage.total_cost
-)
+def generate_bio(self, input_data: Dict[str, Any], request_id: str = None):
+    # ... existing code ...
+    
+    # Add AI call to request log if request_id is provided
+    if request_id:
+        request_logger.add_ai_call(
+            request_id=request_id,
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=str(prompt),
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost
+        )
 ```
 
-### In API endpoints
+### In API endpoints (Complete Request Logging)
 ```python
-from app.services.logging import api_logger
+from app.services.logging import request_logger
 
 # In router
-api_logger.log_api_call(
-    endpoint="/api/v1/bio",
-    method="POST", 
-    input_data=request_data,
-    output_data=response_data,
-    user_id=user_id,
-    processing_time=processing_time
-)
+@router.post("/bio")
+def create_bio(inputs: BioRequest):
+    with request_logger.log_request(
+        endpoint="/api/v1/bio",
+        method="POST",
+        user_id=extract_user_id(request)
+    ) as request_id:
+        
+        # Add input data
+        request_logger.add_input_data(request_id, inputs.model_dump())
+        
+        # Call service with request_id
+        result = bio_service.generate_bio(inputs, request_id=request_id)
+        
+        # Add output data
+        request_logger.add_output_data(request_id, {"result": result})
+        
+        return result
 ```

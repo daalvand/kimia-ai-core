@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.middleware.auth import get_api_key
-from app.services.logging import api_logger
+from app.services.logging import request_logger
 from app.models.commands import (
     WritingRequest,
     EditLengthRequest,
@@ -34,32 +34,50 @@ def _handle_request(inputs: BaseRequest, command: str):
 
 @router.post("/writing", response_model=CommandResponse)
 def writing(inputs: WritingRequest):
-    # Log API call
-    api_logger.log_api_call(
+    # Use context manager for automatic request logging
+    with request_logger.log_request(
         endpoint="/api/v1/commands/writing",
         method="POST",
-        input_data=inputs.model_dump(),
-        output_data={"status": "processing"},
         user_id="api_user"
-    )
-    
-    result = _handle_request(inputs, "writing")
-    
-    # Update log with result
-    api_logger.log_api_call(
-        endpoint="/api/v1/commands/writing",
-        method="POST",
-        input_data=inputs.model_dump(),
-        output_data={"status": "completed", "result": result},
-        user_id="api_user"
-    )
-    
-    return result
+    ) as request_id:
+        
+        # Add input data
+        request_logger.add_input_data(request_id, inputs.model_dump())
+        
+        # Execute command
+        result = _handle_request(inputs, "writing")
+        
+        # Add output data
+        request_logger.add_output_data(request_id, {
+            "status": "completed",
+            "result": result
+        })
+        
+        return result
 
 
 @router.post("/edit_length", response_model=CommandResponse)
 def edit_length(inputs: EditLengthRequest):
-    return _handle_request(inputs, "edit_length")
+    # Use context manager for automatic request logging
+    with request_logger.log_request(
+        endpoint="/api/v1/commands/edit_length",
+        method="POST",
+        user_id="api_user"
+    ) as request_id:
+        
+        # Add input data
+        request_logger.add_input_data(request_id, inputs.model_dump())
+        
+        # Execute command
+        result = _handle_request(inputs, "edit_length")
+        
+        # Add output data
+        request_logger.add_output_data(request_id, {
+            "status": "completed",
+            "result": result
+        })
+        
+        return result
 
 
 @router.post("/adjust_tone", response_model=CommandResponse)
