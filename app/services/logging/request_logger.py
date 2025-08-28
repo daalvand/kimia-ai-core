@@ -1,37 +1,32 @@
 import json
-import time
 import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
 from contextlib import contextmanager
+import logging
+from logging.handlers import RotatingFileHandler
 
 from config import Config
 
-
 class RequestLogger:
-    """Request logger that keeps logs in memory and writes complete logs at the end"""
-    
-    def __init__(self, log_file: str = None):
+    def __init__(self, log_file: str = None, max_bytes: int = 10_000_000, backup_count: int = 5):
         if log_file is None:
             config = Config()
-            self.log_file = config.LOGS_PATH / "complete_requests.log"
-        else:
-            self.log_file = Path(log_file)
+            log_file = config.LOGS_PATH / "complete_requests.log"
+        self.log_file = Path(log_file)
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
-        
-        # In-memory storage for active requests
+
         self._active_requests: Dict[str, Dict[str, Any]] = {}
-    
-    def start_request(self, 
-                     request_id: str = None,
-                     endpoint: str = None,
-                     method: str = None,
-                     user_id: str = None) -> str:
-        """Start logging a new request"""
+
+        handler = RotatingFileHandler(self.log_file, maxBytes=max_bytes, backupCount=backup_count, encoding="utf-8")
+        self.logger = logging.getLogger("request_logger")
+        self.logger.setLevel(logging.INFO)
+        self.logger.addHandler(handler)
+
+    def start_request(self, request_id: str = None, endpoint: str = None, method: str = None, user_id: str = None) -> str:
         if request_id is None:
             request_id = str(uuid.uuid4())
-        
         self._active_requests[request_id] = {
             "request_id": request_id,
             "timestamp_start": datetime.now().isoformat(),
@@ -44,23 +39,14 @@ class RequestLogger:
             "processing_time": None,
             "status": "processing"
         }
-        
         return request_id
-    
+
     def add_input_data(self, request_id: str, data: Dict[str, Any]) -> None:
-        """Add input data to request log"""
         if request_id in self._active_requests:
             self._active_requests[request_id]["input_data"].update(data)
-    
-    def add_ai_call(self, 
-                    request_id: str,
-                    model: str,
-                    prompt: str,
-                    response: str,
-                    input_tokens: Optional[int] = None,
-                    output_tokens: Optional[int] = None,
-                    cost: Optional[float] = None) -> None:
-        """Add AI call information to request log"""
+
+    def add_ai_call(self, request_id: str, model: str, prompt: str, response: str,
+                    input_tokens: Optional[int] = None, output_tokens: Optional[int] = None, cost: Optional[float] = None) -> None:
         if request_id in self._active_requests:
             ai_call = {
                 "model": model,
@@ -72,28 +58,20 @@ class RequestLogger:
                 "timestamp": datetime.now().isoformat()
             }
             self._active_requests[request_id]["ai_calls"].append(ai_call)
-    
+
     def add_output_data(self, request_id: str, data: Dict[str, Any]) -> None:
-        """Add output data to request log"""
         if request_id in self._active_requests:
             self._active_requests[request_id]["output_data"].update(data)
-    
-    def complete_request(self, 
-                        request_id: str,
-                        status: str = "completed",
-                        error_message: str = None) -> None:
-        """Complete request and write to log file"""
+
+    def complete_request(self, request_id: str, status: str = "completed", error_message: str = None) -> None:
         if request_id not in self._active_requests:
             return
-        
+
         request_log = self._active_requests[request_id]
-        
-        # Calculate processing time
         start_time = datetime.fromisoformat(request_log["timestamp_start"])
         end_time = datetime.now()
         processing_time = (end_time - start_time).total_seconds()
-        
-        # Prepare final log entry
+
         final_log = {
             "timestamp": end_time.isoformat(),
             "request_id": request_id,
@@ -111,23 +89,12 @@ class RequestLogger:
             "total_output_tokens": sum(call.get("output_tokens", 0) for call in request_log["ai_calls"]),
             "total_cost": sum(call.get("cost", 0) for call in request_log["ai_calls"])
         }
-        
-        # Write to log file
-        try:
-            with open(self.log_file, "a", encoding="utf-8") as f:
-                f.write(json.dumps(final_log, ensure_ascii=False) + "\n")
-        except Exception as e:
-            print(f"Logging failed: {e}")
-        
-        # Remove from active requests
+
+        self.logger.info(json.dumps(final_log, ensure_ascii=False))
         del self._active_requests[request_id]
-    
+
     @contextmanager
-    def log_request(self, 
-                   endpoint: str,
-                   method: str,
-                   user_id: str = None):
-        """Context manager for automatic request logging"""
+    def log_request(self, endpoint: str, method: str, user_id: str = None):
         request_id = self.start_request(endpoint=endpoint, method=method, user_id=user_id)
         try:
             yield request_id
@@ -136,6 +103,4 @@ class RequestLogger:
             self.complete_request(request_id, status="error", error_message=str(e))
             raise
 
-
-# Global instance
 request_logger = RequestLogger()
