@@ -15,7 +15,18 @@ services:
       - caddy_network
     restart: unless-stopped
     command: ['python', 'main.py']
-   
+
+  ai_cron:
+    image: kimia-ai-core
+    container_name: kimia-ai-cron
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./storage/logs:/app/storage/logs
+    command: ["cron", "-f"]
+    restart: unless-stopped
+
 networks:
   caddy_network:
     external: true

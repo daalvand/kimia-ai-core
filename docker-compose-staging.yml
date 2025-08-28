@@ -13,7 +13,15 @@ services:
     networks:
       - caddy_network                      # Connect Flask and Caddy from the shared network. (No exposed ports! Only accessible inside Docker.)
     restart: unless-stopped
-   
+
+  ai_cron:
+    image: kimia-ai-core
+    container_name: kimia-ai-cron
+    volumes:
+      - ./storage/logs:/app/storage/logs
+    command: ["cron", "-f"]
+    restart: unless-stopped
+
 networks:
   caddy_network:
     external: true                         # Makes Docker use an existing network! (automatically connect services created in different docker-compose.yml)

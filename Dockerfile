@@ -14,7 +14,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 # Install system build dependencies (required by some Python libraries)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    tesseract-ocr tesseract-ocr-eng libgl1-mesa-dev && \
+    tesseract-ocr tesseract-ocr-eng libgl1-mesa-dev logrotate cron && \
     rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies (some may require compilation)
@@ -35,6 +35,12 @@ COPY . .
 
 # Create storage and database directories after build
 RUN mkdir -p storage/documents database/chroma_db
+
+RUN mkdir -p /var/lib/logrotate /etc/logrotate.d /app/storage/logs
+
+COPY logrotate.conf /etc/logrotate.conf
+COPY crons /etc/cron.d/crons
+RUN chmod 0644 /etc/cron.d/crons
 
 # Environment variables
 ENV PYTHONPATH=/app 
