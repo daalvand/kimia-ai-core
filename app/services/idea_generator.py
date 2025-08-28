@@ -72,9 +72,12 @@ class IdeaGenerator:
         results = chain.invoke({"input": query})
         usage = UsageExtractor.extract(results)
 
+        formatted_messages = prompt.format_messages(context=results.get("context", ""), input=query)
+        formatted_prompt = "\n\n".join([m.content for m in formatted_messages])
+
         log_ai_call(
             model="knowledge_base_retrieval",
-            prompt=prompt,
+            prompt=formatted_prompt,
             response=results["answer"],
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
@@ -115,18 +118,19 @@ class IdeaGenerator:
         format_instructions = output_parser.get_format_instructions()
         chain = prompt | self.chat_model
 
-        response = chain.invoke(
-            {
-                "context": input_data["context"],
-                "knowledge_base_info": knowledge_info,
-                "refine": input_data["refine"],
-                "number": input_data["number"],
-                "brand_model": formatted_brand_model,
-                "language": input_data["post_language"],
-                "platform": input_data["post_platform"],
-                "format_instructions": format_instructions,
-            }
-        )
+        input_values = {
+            "context": input_data["context"],
+            "knowledge_base_info": knowledge_info,
+            "refine": input_data["refine"],
+            "number": input_data["number"],
+            "brand_model": formatted_brand_model,
+            "language": input_data["post_language"],
+            "platform": input_data["post_platform"],
+            "format_instructions": format_instructions,
+        }
+
+        formatted_prompt = prompt.format(**input_values)
+        response = chain.invoke(input_values)
         parsed = output_parser.parse(response.content)
         if not isinstance(parsed.get("ideas", []), list):
             raise ValueError("Invalid response format")
@@ -135,7 +139,7 @@ class IdeaGenerator:
 
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
-            prompt=prompt,
+            prompt=formatted_prompt,
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
