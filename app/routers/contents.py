@@ -11,6 +11,8 @@ from app.utils.inputs import convert_input_post_config
 from app.utils.response import success_response
 from app.models.captions import GenerateCaptionsResponse, CaptionsRequest
 from app.services.caption_generator import CaptionGenerator
+from app.models.first_comment import GenerateFirstCommentResponse, FirstCommentRequest
+from app.services.first_comment_generator import FirstCommentGenerator
 
 
 router = APIRouter(prefix="/contents", tags=["Contents"], dependencies=[Depends(get_api_key)])
@@ -79,3 +81,17 @@ def extract_html_content(payload: HtmlContentRequest):
     except Exception as e:
         from fastapi import HTTPException
         raise HTTPException(status_code=500, detail=f"Failed to extract HTML content: {str(e)}")
+
+
+@router.post("/first_comment", response_model=GenerateFirstCommentResponse, status_code=status.HTTP_200_OK)
+def generate_first_comments(payload: FirstCommentRequest):
+    """
+    Generate first comments for a given post.
+    """
+    inputs = convert_input_post_config(payload.model_dump())
+    result = FirstCommentGenerator().generate_first_comments(inputs)
+    meta = {
+        "post": payload.post,
+        "billing_info": result["billing_info"],
+    }
+    return success_response(data=result["comments"], meta=meta)
