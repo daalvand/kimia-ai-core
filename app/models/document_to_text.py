@@ -11,7 +11,7 @@ class DocumentToTextRequest(BaseModel):
     document: str = Field(
         ...,
         description="Document URL or local file path to convert",
-        examples=["https://file-examples.com/storage/fef6248bef689f7bb9c274f/2017/10/file-sample_150kB.pdf"],
+        examples=["https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf"],
     )
     post_config: PostConfig = Field(None, description="Configuration for the post")
     ai_model: AiModel = Field(None, description="AI Model", examples=[AiModel.OPENAI_GPT_4O_MINI])
