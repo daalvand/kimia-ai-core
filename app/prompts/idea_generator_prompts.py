@@ -2,9 +2,9 @@ from typing import Any, Dict, Tuple, List
 from langchain.output_parsers import ResponseSchema, StructuredOutputParser
 from app.utils.brand_model_formatter import BrandModelRenderer
 
-RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas")]
+RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of social post ideas as strings")]
 
-SYSTEM_PROMPT = f"""
+SYSTEM_PROMPT = """
 You are an assistant for question-answering tasks. Use only the retrieved context.
 If the context doesn’t contain an answer, output exactly an empty string (no spaces, no punctuation).
 Otherwise, write the answer in 2–3 paragraphs.
@@ -14,27 +14,21 @@ Otherwise, write the answer in 2–3 paragraphs.
 
 ### Question:
 {question}
-
 """
-
 
 def get_output_parser() -> StructuredOutputParser:
     return StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
 
-
 def _format_instructions() -> str:
     return get_output_parser().get_format_instructions()
 
-
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
-
 
 def _render_brand_model(brand_model: Any) -> str:
     if isinstance(brand_model, dict):
         return _txt(BrandModelRenderer.render_brand_model(brand_model) or "")
     return _txt(brand_model)
-
 
 def build_idea_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     brand_model_text = _render_brand_model(inputs.get("brand_model") or inputs.get("formatted_brand_model"))
@@ -85,11 +79,9 @@ def build_idea_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
 
     return template_text, variables
 
-
 def build_idea_prompt(inputs: Dict[str, Any]) -> str:
     template_text, variables = build_idea_template(inputs)
     return template_text.format(**variables)
-
 
 def build_idea_qa_prompt(context: str, query: str) -> str:
     ctx = _txt(context)
