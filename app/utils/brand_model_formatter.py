@@ -28,8 +28,6 @@ class BrandModelRenderer:
         parts = []
         if cols := visual_design.get("colors"):
             parts.append(f"Our color palette includes {', '.join(cols)}.")
-        if typo := visual_design.get("typography"):
-            parts.append(f"We use {typo} typography.")
         return parts
 
     @staticmethod
