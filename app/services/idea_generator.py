@@ -1,18 +1,16 @@
 from typing import Any, Dict, List, Optional
 from langchain.prompts import PromptTemplate, ChatPromptTemplate
-from langchain.output_parsers import StructuredOutputParser
 from langchain.chains.combine_documents import create_stuff_documents_chain
 from langchain.chains import create_retrieval_chain
 from langchain_core.language_models import BaseChatModel
 from langchain_core.retrievers import BaseRetriever
 
-from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, IDEA_TEMPLATE, RESPONSE_SCHEMAS
+from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, build_idea_template, get_output_parser
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.services.logging import log_ai_call
 
 from app.utils.billing import TokenTracker, UsageExtractor
-from app.utils.brand_model_formatter import BrandModelRenderer
 from config import Config
 
 
@@ -24,7 +22,6 @@ class IdeaGenerator:
 
     def generate_ideas(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
         self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
-
         proceed_knowledge_base = self._get_proceed_knowledge_base(input_data)
         response = self._generate(input_data, proceed_knowledge_base)
         return {
@@ -37,7 +34,6 @@ class IdeaGenerator:
         brand_model = input_data.get("brand_model") or {}
         raw_knowledge_base = self._get_raw_knowledge_bases(brand_model)
         knowledge_query = input_data.get("user_query") or input_data.get("context") or ""
-
         proceed_knowledge_base = ""
         if knowledge_query.strip() and raw_knowledge_base:
             metas = {
@@ -53,7 +49,6 @@ class IdeaGenerator:
         documents = knowledge_bases.get("documents") or []
         landing_pages = knowledge_bases.get("landing_pages") or []
         social_media = knowledge_bases.get("social_media") or []
-
         return documents + landing_pages + social_media
 
     @staticmethod
@@ -65,16 +60,12 @@ class IdeaGenerator:
     def _proceed_knowledge_base(self, query: str, retriever) -> str:
         if not query.strip():
             return ""
-
         prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{input}")])
-
         chain = create_retrieval_chain(retriever, create_stuff_documents_chain(self.chat_model, prompt))
         results = chain.invoke({"input": query})
         usage = UsageExtractor.extract(results)
-
         formatted_messages = prompt.format_messages(context=results.get("context", ""), input=query)
         formatted_prompt = "\n\n".join([m.content for m in formatted_messages])
-
         log_ai_call(
             model="knowledge_base_retrieval",
             prompt=formatted_prompt,
@@ -84,7 +75,6 @@ class IdeaGenerator:
             cost=usage.total_cost,
             input=query,
         )
-
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
@@ -97,46 +87,27 @@ class IdeaGenerator:
         return answer
 
     def _generate(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
-        brand_model = input_data.get("brand_model") or {}
-
-        output_parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
-        prompt = PromptTemplate(
-            input_variables=[
-                "brand_model",
-                "context",
-                "knowledge_base_info",
-                "refine",
-                "number",
-                "language",
-                "platform",
-                "format_instructions",
-            ],
-            template=IDEA_TEMPLATE,
-        )
-
-        formatted_brand_model = BrandModelRenderer.render_brand_model(brand_model)
-        format_instructions = output_parser.get_format_instructions()
-        chain = prompt | self.chat_model
-
-        input_values = {
-            "context": input_data["context"],
-            "knowledge_base_info": knowledge_info,
-            "refine": input_data["refine"],
-            "number": input_data["number"],
-            "brand_model": formatted_brand_model,
-            "language": input_data["post_language"],
-            "platform": input_data["post_platform"],
-            "format_instructions": format_instructions,
-        }
-
-        formatted_prompt = prompt.format(**input_values)
-        response = chain.invoke(input_values)
+        inputs = dict(input_data)
+        inputs["knowledge_base_info"] = knowledge_info
+        template_text, prompt_vars = build_idea_template(inputs)
+        prompt = PromptTemplate.from_template(template_text)
+        response = (prompt | self.chat_model).invoke(prompt_vars)
+        output_parser = get_output_parser()
         parsed = output_parser.parse(response.content)
-        if not isinstance(parsed.get("ideas", []), list):
+        ideas = parsed.get("ideas", [])
+        if not isinstance(ideas, list):
             raise ValueError("Invalid response format")
-
         usage = UsageExtractor.extract(response)
-
+        self.tracker.update(
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
+        )
+        try:
+            formatted_prompt = prompt.format(**prompt_vars)
+        except Exception:
+            formatted_prompt = template_text
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
             prompt=formatted_prompt,
@@ -146,18 +117,10 @@ class IdeaGenerator:
             cost=usage.total_cost,
             context=input_data["context"],
             knowledge_base_info=knowledge_info,
-            refine=input_data["refine"],
-            number=input_data["number"],
-            brand_model=formatted_brand_model,
-            language=input_data["post_language"],
-            platform=input_data["post_platform"],
-            format_instructions=format_instructions,
+            refine=input_data.get("refine"),
+            number=input_data.get("number"),
+            brand_model=input_data.get("brand_model"),
+            language=input_data.get("post_language"),
+            platform=input_data.get("post_platform"),
         )
-
-        self.tracker.update(
-            input_tokens=usage.input_tokens,
-            output_tokens=usage.output_tokens,
-            total_tokens=usage.total_tokens,
-            total_cost=usage.total_cost,
-        )
-        return parsed["ideas"]
+        return ideas
