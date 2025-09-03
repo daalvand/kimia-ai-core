@@ -16,7 +16,7 @@ def convert_input_post_config(inputs: Dict[str, Any]) -> Dict[str, Any]:
     post_config = inputs.get("post_config") or {}
     flags = post_config.get("flags", {})
     inputs["post_length"] = (post_config.get("length") or PostLength.MEDIUM).value
-    inputs["post_platform"] = (post_config.get("platform") or Platform.BLOG).value
+    inputs["post_platform"] = (post_config.get("platform") or Platform.TWITTER).value
     inputs["post_emojis"] = "included" if flags.get("emojis") else "not included"
     inputs["post_hashtags"] = "included" if flags.get("hashtags") else "not included"
     inputs["post_language"] = (post_config.get("language") or Language.ENGLISH).value

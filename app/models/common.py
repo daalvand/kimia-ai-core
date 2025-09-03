@@ -101,13 +101,6 @@ class Platform(str, Enum):
     FACEBOOK = "facebook"
     INSTAGRAM = "instagram"
     LINKEDIN = "linkedin"
-    TIKTOK = "tiktok"
-    PINTEREST = "pinterest"
-    YOUTUBE = "youtube"
-    REDDIT = "reddit"
-    BLOG = "blog"
-    NEWSLETTER = "newsletter"
-
 
 class PostLength(str, Enum):
     SHORT = "short"
