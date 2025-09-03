@@ -58,3 +58,7 @@ def build_tagline_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]
         variables["refine"] = refine_text
 
     return template_text, variables
+
+def build_tagline_prompt(inputs: Dict[str, Any]) -> str:
+    template_text, variables = build_tagline_template(inputs)
+    return template_text.format(**variables)

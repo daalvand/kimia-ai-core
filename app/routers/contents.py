@@ -89,7 +89,7 @@ def generate_first_comments(payload: FirstCommentRequest):
     Generate first comments for a given post.
     """
     inputs = convert_input_post_config(payload.model_dump())
-    result = FirstCommentGenerator().generate_first_comments(inputs)
+    result = FirstCommentGenerator().generate(inputs)
     meta = {
         "post": payload.post,
         "billing_info": result["billing_info"],

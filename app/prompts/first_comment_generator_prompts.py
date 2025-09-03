@@ -67,3 +67,7 @@ def build_first_comment_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str,
         variables["brand_model"] = brand_model_text
 
     return template_text, variables
+
+def build_first_comment_prompt(inputs: Dict[str, Any]) -> str:
+    template_text, variables = build_first_comment_template(inputs)
+    return template_text.format(**variables)
