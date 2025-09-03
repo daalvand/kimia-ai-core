@@ -124,7 +124,7 @@ def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, 
 
     is_element = _is_element_generation(category)
 
-    prefix: List[str] = [f"Output Format Instructions: {{format_instructions}}, with no extra commentary."]
+    prefix: List[str] = ["Output Format Instructions: {format_instructions}, with no extra commentary."]
     refine = _txt(inputs.get("refine"))
     if refine:
         prefix.append("You should consider the following refinements: `{refine}`.")
