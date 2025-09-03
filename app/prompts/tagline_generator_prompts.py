@@ -6,14 +6,18 @@ RESPONSE_SCHEMAS = [
     ResponseSchema(name="taglines", description="A list of brand taglines for the given brand", type="array")
 ]
 
+
 def get_output_parser() -> StructuredOutputParser:
     return StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
+
 
 def _format_instructions() -> str:
     return get_output_parser().get_format_instructions()
 
+
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
+
 
 def build_tagline_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     bm_raw = inputs.get("brand_model", inputs.get("formatted_brand_model"))
@@ -44,7 +48,9 @@ def build_tagline_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]
         if include_refine:
             need.append("the refinements")
         parts.append("Each tagline must reflect " + " and ".join(need) + ".")
-    parts.append("Follow these output format instructions: {format_instructions}. Output should be an array of strings with no extra commentary.")
+    parts.append(
+        "Follow these output format instructions: {format_instructions}. Output should be an array of strings with no extra commentary."
+    )
     template_text = "\n".join(parts)
 
     variables: Dict[str, Any] = {
@@ -58,6 +64,7 @@ def build_tagline_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]
         variables["refine"] = refine_text
 
     return template_text, variables
+
 
 def build_tagline_prompt(inputs: Dict[str, Any]) -> str:
     template_text, variables = build_tagline_template(inputs)

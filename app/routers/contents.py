@@ -21,7 +21,7 @@ router = APIRouter(prefix="/contents", tags=["Contents"], dependencies=[Depends(
 @router.post("/generate_ideas", response_model=GenerateIdeasResponse, status_code=status.HTTP_200_OK)
 def generate_ideas(payload: IdeasRequest):
     inputs = convert_input_post_config(payload.model_dump())
-    result = IdeaGenerator().generate_ideas(inputs)
+    result = IdeaGenerator().generate(inputs)
     meta = {
         "context": payload.context,
         "user_query": payload.user_query,
@@ -67,19 +67,21 @@ def extract_html_content(payload: HtmlContentRequest):
     """
     try:
         result = HtmlContentExtractor.extract_content(payload.source)
-        
+
         meta = {
             "source": payload.source,
             "file_type": result["file_type"],
         }
-        
+
         return success_response(data={"content": result["content"]}, meta=meta)
-        
+
     except ValueError as e:
         from fastapi import HTTPException
+
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         from fastapi import HTTPException
+
         raise HTTPException(status_code=500, detail=f"Failed to extract HTML content: {str(e)}")
 
 

@@ -3,14 +3,18 @@ from langchain.output_parsers import ResponseSchema, StructuredOutputParser
 
 RESPONSE_SCHEMAS = [ResponseSchema(name="output", description="List of output texts", type="array")]
 
+
 def get_output_parser() -> StructuredOutputParser:
     return StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
+
 
 def _format_instructions() -> str:
     return get_output_parser().get_format_instructions()
 
+
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
+
 
 def _directive(v: Any, default_phrase: str = "include") -> str:
     if isinstance(v, bool):
@@ -18,8 +22,10 @@ def _directive(v: Any, default_phrase: str = "include") -> str:
     s = _txt(v)
     return s if s else default_phrase
 
+
 def _is_element_generation(category: str) -> bool:
     return category in {"hashtags", "emojis", "cta"}
+
 
 _ACTIONS: Dict[str, Any] = {
     "writing": {
@@ -100,11 +106,13 @@ _ACTIONS: Dict[str, Any] = {
     "user_defined_command": "Apply the following instruction: '{command}' to this text: {text}",
 }
 
+
 def _action_line(category: str, variant: Optional[str]) -> str:
     base = _ACTIONS.get(category)
     if isinstance(base, dict):
         return base.get(variant, "")
     return str(base)
+
 
 def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     t = _txt(inputs.get("type"))
@@ -145,7 +153,11 @@ def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, 
             prefix.append(", ".join(details) + ".")
 
     action = _action_line(category, t)
-    header = "Generate exactly {number} distinct variations of complete posts." if not is_element else "Generate exactly {number} distinct variations. Return each variation as a separate item in the array, not individual elements."
+    header = (
+        "Generate exactly {number} distinct variations of complete posts."
+        if not is_element
+        else "Generate exactly {number} distinct variations. Return each variation as a separate item in the array, not individual elements."
+    )
     template_text = "\n".join(prefix + [action, header])
 
     variables: Dict[str, Any] = {"format_instructions": _format_instructions(), "number": number}

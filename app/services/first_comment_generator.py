@@ -1,11 +1,15 @@
 from typing import Any, Dict, List, Optional
 from langchain_core.language_models import BaseChatModel
 
-from app.prompts.first_comment_generator_prompts import build_first_comment_prompt, get_output_parser as get_comment_parser
+from app.prompts.first_comment_generator_prompts import (
+    build_first_comment_prompt,
+    get_output_parser as get_comment_parser,
+)
 from app.services.llm import LLMClient
 from app.services.logging import log_ai_call
 from app.utils.billing import TokenTracker, UsageExtractor
 from config import Config
+
 
 class FirstCommentGenerator:
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
@@ -42,7 +46,7 @@ class FirstCommentGenerator:
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            cost=usage.total_cost
+            cost=usage.total_cost,
         )
 
         return comments

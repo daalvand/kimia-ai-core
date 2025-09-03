@@ -102,6 +102,7 @@ class Platform(str, Enum):
     INSTAGRAM = "instagram"
     LINKEDIN = "linkedin"
 
+
 class PostLength(str, Enum):
     SHORT = "short"
     MEDIUM = "medium"

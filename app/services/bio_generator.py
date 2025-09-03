@@ -7,6 +7,7 @@ from app.services.logging import log_ai_call
 from app.utils.billing import TokenTracker, UsageExtractor
 from config import Config
 
+
 class BioGenerator:
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
         self.chat_model: Optional[BaseChatModel] = None
@@ -42,7 +43,7 @@ class BioGenerator:
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            cost=usage.total_cost
+            cost=usage.total_cost,
         )
 
         return bios

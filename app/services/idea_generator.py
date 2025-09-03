@@ -1,15 +1,16 @@
 from typing import Any, Dict, List, Optional
-from langchain.prompts import PromptTemplate, ChatPromptTemplate
-from langchain.chains.combine_documents import create_stuff_documents_chain
-from langchain.chains import create_retrieval_chain
 from langchain_core.language_models import BaseChatModel
 from langchain_core.retrievers import BaseRetriever
 
-from app.prompts.idea_generator_prompts import SYSTEM_PROMPT, build_idea_template, get_output_parser
+from app.prompts.idea_generator_prompts import (
+    build_idea_prompt,
+    build_idea_template,
+    build_idea_qa_prompt,
+    get_output_parser,
+)
 from app.services.document_vector_generator import DocumentVectorGenerator
 from app.services.llm import LLMClient
 from app.services.logging import log_ai_call
-
 from app.utils.billing import TokenTracker, UsageExtractor
 from config import Config
 
@@ -20,83 +21,52 @@ class IdeaGenerator:
         self.tracker: TokenTracker = tracker or TokenTracker()
         self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
-    def generate_ideas(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
+    def generate(self, input_data: Dict[str, Any]) -> Dict[str, Any]:
         self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
-        proceed_knowledge_base = self._get_proceed_knowledge_base(input_data)
-        response = self._generate(input_data, proceed_knowledge_base)
+        knowledge_base_info = self._build_knowledge_base_answer(input_data)
+        ideas = self._generate_ideas_with_prompt(input_data, knowledge_base_info)
         return {
-            "knowledge_base_info": proceed_knowledge_base,
+            "knowledge_base_info": knowledge_base_info,
+            "ideas": ideas,
             "billing_info": self.tracker.billing_info,
-            "ideas": response,
         }
 
-    def _get_proceed_knowledge_base(self, input_data: Dict[str, Any]) -> str:
+    def _build_knowledge_base_answer(self, input_data: Dict[str, Any]) -> str:
         brand_model = input_data.get("brand_model") or {}
-        raw_knowledge_base = self._get_raw_knowledge_bases(brand_model)
-        knowledge_query = input_data.get("user_query") or input_data.get("context") or ""
-        proceed_knowledge_base = ""
-        if knowledge_query.strip() and raw_knowledge_base:
-            metas = {
-                "brand_model_id": brand_model.get("brand_model_id"),
-                "brand_model_name": brand_model.get("brand_model_name"),
-            }
-            retriever = self._create_knowledge_base_retriever(raw_knowledge_base, metas)
-            proceed_knowledge_base = self._proceed_knowledge_base(knowledge_query, retriever)
-        return proceed_knowledge_base
+        raw_sources = self._collect_knowledge_sources(brand_model)
+        query = (input_data.get("user_query") or input_data.get("context") or "").strip()
+        if not query or not raw_sources:
+            return ""
+        metas = {
+            "brand_model_id": brand_model.get("brand_model_id"),
+            "brand_model_name": brand_model.get("brand_model_name"),
+        }
+        retriever = self._create_retriever(raw_sources, metas)
+        return self._answer_with_context(query, retriever)
 
-    def _get_raw_knowledge_bases(self, brand_model: Dict[str, Any]) -> List[str]:
-        knowledge_bases = brand_model.get("knowledge_base") or {}
-        documents = knowledge_bases.get("documents") or []
-        landing_pages = knowledge_bases.get("landing_pages") or []
-        social_media = knowledge_bases.get("social_media") or []
-        return documents + landing_pages + social_media
+    def _collect_knowledge_sources(self, brand_model: Dict[str, Any]) -> List[str]:
+        kb = brand_model.get("knowledge_base") or {}
+        docs = kb.get("documents") or []
+        landings = kb.get("landing_pages") or []
+        socials = kb.get("social_media") or []
+        return docs + landings + socials
 
     @staticmethod
-    def _create_knowledge_base_retriever(knowladge_base_data: List[str], metas: Dict[str, Any]) -> BaseRetriever:
+    def _create_retriever(data: List[str], metas: Dict[str, Any]) -> BaseRetriever:
         doc_gen = DocumentVectorGenerator(Config())
-        doc_gen.insert_or_fetch_documents(knowladge_base_data, metas)
+        doc_gen.insert_or_fetch_documents(data, metas)
         return doc_gen.get_retriever()
 
-    def _proceed_knowledge_base(self, query: str, retriever) -> str:
-        if not query.strip():
+    def _answer_with_context(self, query: str, retriever: BaseRetriever) -> str:
+        docs = retriever.invoke(query)
+        if docs:
+            context = "\n\n".join([d.page_content for d in docs])
+        else:
             return ""
-        prompt = ChatPromptTemplate.from_messages([("system", SYSTEM_PROMPT), ("human", "{input}")])
-        chain = create_retrieval_chain(retriever, create_stuff_documents_chain(self.chat_model, prompt))
-        results = chain.invoke({"input": query})
-        usage = UsageExtractor.extract(results)
-        formatted_messages = prompt.format_messages(context=results.get("context", ""), input=query)
-        formatted_prompt = "\n\n".join([m.content for m in formatted_messages])
-        log_ai_call(
-            model="knowledge_base_retrieval",
-            prompt=formatted_prompt,
-            response=results["answer"],
-            input_tokens=usage.input_tokens,
-            output_tokens=usage.output_tokens,
-            cost=usage.total_cost,
-            input=query,
-        )
-        self.tracker.update(
-            input_tokens=usage.input_tokens,
-            output_tokens=usage.output_tokens,
-            total_tokens=usage.total_tokens,
-            total_cost=usage.total_cost,
-        )
-        answer = results["answer"].strip()
-        if "The context does not provide information" in answer or "The context provided does not contain" in answer:
-            return ""
-        return answer
 
-    def _generate(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
-        inputs = dict(input_data)
-        inputs["knowledge_base_info"] = knowledge_info
-        template_text, prompt_vars = build_idea_template(inputs)
-        prompt = PromptTemplate.from_template(template_text)
-        response = (prompt | self.chat_model).invoke(prompt_vars)
-        output_parser = get_output_parser()
-        parsed = output_parser.parse(response.content)
-        ideas = parsed.get("ideas", [])
-        if not isinstance(ideas, list):
-            raise ValueError("Invalid response format")
+        qa_prompt = build_idea_qa_prompt(context, query)
+        response = self.chat_model.invoke(qa_prompt)
+
         usage = UsageExtractor.extract(response)
         self.tracker.update(
             input_tokens=usage.input_tokens,
@@ -104,23 +74,52 @@ class IdeaGenerator:
             total_tokens=usage.total_tokens,
             total_cost=usage.total_cost,
         )
+
+        log_ai_call(
+            model="knowledge_base_qa",
+            prompt=qa_prompt,
+            response=getattr(response, "content", "") or "",
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost
+        )
+
+        answer = (getattr(response, "content", "") or "").strip()
+        return "" if answer == "" else answer
+
+    def _generate_ideas_with_prompt(self, input_data: Dict[str, Any], knowledge_info: str) -> List[str]:
+        payload = dict(input_data)
+        payload["knowledge_base_info"] = knowledge_info
+
+        prompt_text = build_idea_prompt(payload)
+        response = self.chat_model.invoke(prompt_text)
+
+        output_parser = get_output_parser()
+        parsed = output_parser.parse(response.content)
+        ideas = parsed.get("ideas", [])
+        if not isinstance(ideas, list):
+            raise ValueError("Invalid response format for ideas")
+
+        usage = UsageExtractor.extract(response)
+        self.tracker.update(
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            total_tokens=usage.total_tokens,
+            total_cost=usage.total_cost,
+        )
+
+        template_text, prompt_vars = build_idea_template(payload)
         try:
-            formatted_prompt = prompt.format(**prompt_vars)
+            rendered_prompt = template_text.format(**prompt_vars)
         except Exception:
-            formatted_prompt = template_text
+            rendered_prompt = prompt_text
+
         log_ai_call(
             model=str(input_data.get("ai_model", "unknown")),
-            prompt=formatted_prompt,
+            prompt=rendered_prompt,
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
             cost=usage.total_cost,
-            context=input_data["context"],
-            knowledge_base_info=knowledge_info,
-            refine=input_data.get("refine"),
-            number=input_data.get("number"),
-            brand_model=input_data.get("brand_model"),
-            language=input_data.get("post_language"),
-            platform=input_data.get("post_platform"),
         )
         return ideas

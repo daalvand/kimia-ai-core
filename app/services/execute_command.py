@@ -10,6 +10,7 @@ from app.services.llm import LLMClient
 from app.services.logging import log_ai_call
 from app.utils.billing import TokenTracker, UsageExtractor
 
+
 class ExecuteCommand:
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
         self.chat_model: Optional[BaseChatModel] = None

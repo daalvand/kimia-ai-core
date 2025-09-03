@@ -7,6 +7,7 @@ from app.services.logging.helpers import log_ai_call
 from app.utils.billing import TokenTracker, UsageExtractor
 from config import Config
 
+
 class CaptionGenerator:
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
         self.chat_model: Optional[BaseChatModel] = None
@@ -20,7 +21,7 @@ class CaptionGenerator:
 
     def _generate(self, input_data: Dict[str, Any]) -> List[str]:
         prompt_text = build_caption_prompt(input_data)
-        response    = self.chat_model.invoke(prompt_text)
+        response = self.chat_model.invoke(prompt_text)
 
         output_parser = get_output_parser()
         parsed = output_parser.parse(response.content)
@@ -42,7 +43,7 @@ class CaptionGenerator:
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            cost=usage.total_cost
+            cost=usage.total_cost,
         )
 
         return posts

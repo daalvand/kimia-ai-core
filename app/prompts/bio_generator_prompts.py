@@ -2,21 +2,20 @@ from typing import Any, Dict, List, Tuple
 from langchain.output_parsers import ResponseSchema, StructuredOutputParser
 from app.utils.brand_model_formatter import BrandModelRenderer
 
-RESPONSE_SCHEMAS = [
-    ResponseSchema(
-        name="bios",
-        description="Array of brand bios (each item is a string)."
-    )
-]
+RESPONSE_SCHEMAS = [ResponseSchema(name="bios", description="Array of brand bios (each item is a string).")]
+
 
 def get_output_parser() -> StructuredOutputParser:
     return StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
 
+
 def _format_instructions() -> str:
     return get_output_parser().get_format_instructions()
 
+
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
+
 
 def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     bm_raw = inputs.get("brand_model", inputs.get("formatted_brand_model"))
@@ -44,9 +43,7 @@ def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     if include_refine:
         parts.append("Apply these refinements: {refine}.")
     parts.append("Write exactly {number} brand bios in {language}.")
-    parts.append(
-        "Each bio should embody the brand’s essence and be suitable for public profiles and social platforms."
-    )
+    parts.append("Each bio should embody the brand’s essence and be suitable for public profiles and social platforms.")
     parts.append(
         "Follow these output format instructions: {format_instructions}. "
         "Output should be an array of strings with no extra commentary."
@@ -65,6 +62,7 @@ def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
         variables["refine"] = refine_text
 
     return template_text, variables
+
 
 def build_bio_prompt(inputs: Dict[str, Any]) -> str:
     template_text, variables = build_bio_template(inputs)
