@@ -31,7 +31,7 @@ def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     language = _txt(inputs.get("language") or inputs.get("post_language")) or "English"
 
     try:
-        number = int(inputs.get("number", 5))
+        number = int(inputs.get("number", 1))
     except Exception:
         number = 1
     if number <= 0:

@@ -47,9 +47,11 @@ def build_idea_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     platform = _txt(inputs.get("post_platform")) or "Instagram"
     context_text = _txt(inputs.get("context"))
     try:
-        number = int(inputs.get("number", 5))
+        number = int(inputs.get("number", 1))
     except Exception:
-        number = 5
+        number = 1
+    if number <= 0:
+        number = 1
 
     parts: List[str] = ["You are an expert in brand strategy."]
     if include_brand_model:

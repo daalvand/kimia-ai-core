@@ -116,11 +116,12 @@ def _action_line(category: str, variant: Optional[str]) -> str:
 
 def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     t = _txt(inputs.get("type"))
-    n = inputs.get("number")
     try:
-        number = int(n) if n is not None else 5
+        number = int(inputs.get("number", 1))
     except Exception:
-        number = 5
+        number = 1
+    if number <= 0:
+        number = 1
 
     is_element = _is_element_generation(category)
 

@@ -41,9 +41,11 @@ def build_first_comment_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str,
     comment_language = _txt(inputs.get("post_language")) or "English"
     comment_platform = _txt(inputs.get("post_platform")) or "Instagram"
     try:
-        number = int(inputs.get("number", 3))
+        number = int(inputs.get("number", 1))
     except Exception:
-        number = 3
+        number = 1
+    if number <= 0:
+        number = 1
 
     parts: List[str] = ["You are a brand social media manager."]
     if include_brand_model:
