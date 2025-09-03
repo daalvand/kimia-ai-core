@@ -1,6 +1,5 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 from langchain.output_parsers import ResponseSchema, StructuredOutputParser
-from langchain.prompts import PromptTemplate
 from app.utils.brand_model_formatter import BrandModelRenderer
 
 RESPONSE_SCHEMAS = [
@@ -19,7 +18,7 @@ def _format_instructions() -> str:
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
 
-def build_bio_prompt(inputs: Dict[str, Any]) -> str:
+def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     bm_raw = inputs.get("brand_model", inputs.get("formatted_brand_model"))
     if isinstance(bm_raw, dict):
         brand_model_text = _txt(BrandModelRenderer.render_brand_model(bm_raw) or "")
@@ -65,9 +64,8 @@ def build_bio_prompt(inputs: Dict[str, Any]) -> str:
     if include_refine:
         variables["refine"] = refine_text
 
-    prompt = PromptTemplate(
-        template=template_text,
-        input_variables=list(variables.keys()),
-    )
+    return template_text, variables
 
-    return prompt.format(**variables)
+def build_bio_prompt(inputs: Dict[str, Any]) -> str:
+    template_text, variables = build_bio_template(inputs)
+    return template_text.format(**variables)
