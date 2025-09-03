@@ -188,3 +188,8 @@ def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, 
         variables["command"] = _txt(inputs.get("command"))
 
     return template_text, variables
+
+
+def build_command_prompt(category: str, inputs: Dict[str, Any]) -> str:
+    template_text, variables = build_command_template(category, inputs)
+    return template_text.format(**variables)
