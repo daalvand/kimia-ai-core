@@ -4,13 +4,17 @@ from app.utils.brand_model_formatter import BrandModelRenderer
 
 RESPONSE_SCHEMAS = [ResponseSchema(name="ideas", description="List of ideas")]
 
-SYSTEM_PROMPT = """
+SYSTEM_PROMPT = f"""
 You are an assistant for question-answering tasks. Use only the retrieved context.
 If the context doesn’t contain an answer, output exactly an empty string (no spaces, no punctuation).
 Otherwise, write the answer in 2–3 paragraphs.
 
 ### Context:
 {context}
+
+### Question:
+{question}
+
 """
 
 
@@ -90,4 +94,4 @@ def build_idea_prompt(inputs: Dict[str, Any]) -> str:
 def build_idea_qa_prompt(context: str, query: str) -> str:
     ctx = _txt(context)
     q = _txt(query)
-    return SYSTEM_PROMPT.format(context=ctx) + f"\n\n### Question:\n{q}\n"
+    return SYSTEM_PROMPT.format(context=ctx, question=q)
