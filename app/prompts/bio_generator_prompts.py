@@ -1,8 +1,14 @@
-from typing import Any, Dict, Tuple, List
+from typing import Any, Dict, List
 from langchain.output_parsers import ResponseSchema, StructuredOutputParser
+from langchain.prompts import PromptTemplate
 from app.utils.brand_model_formatter import BrandModelRenderer
 
-RESPONSE_SCHEMAS = [ResponseSchema(name="bios", description="List of brand bios", type="array")]
+RESPONSE_SCHEMAS = [
+    ResponseSchema(
+        name="bios",
+        description="Array of brand bios (each item is a string)."
+    )
+]
 
 def get_output_parser() -> StructuredOutputParser:
     return StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
@@ -13,21 +19,25 @@ def _format_instructions() -> str:
 def _txt(x: Any) -> str:
     return str(x).strip() if x is not None else ""
 
-def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
+def build_bio_prompt(inputs: Dict[str, Any]) -> str:
     bm_raw = inputs.get("brand_model", inputs.get("formatted_brand_model"))
     if isinstance(bm_raw, dict):
         brand_model_text = _txt(BrandModelRenderer.render_brand_model(bm_raw) or "")
     else:
         brand_model_text = _txt(bm_raw)
+
     refine_text = _txt(inputs.get("refine"))
     include_brand_model = bool(brand_model_text)
     include_refine = bool(refine_text)
 
     language = _txt(inputs.get("language") or inputs.get("post_language")) or "English"
+
     try:
         number = int(inputs.get("number", 5))
     except Exception:
-        number = 5
+        number = 1
+    if number <= 0:
+        number = 1
 
     parts: List[str] = ["You are a brand strategy expert."]
     if include_brand_model:
@@ -35,8 +45,13 @@ def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     if include_refine:
         parts.append("Apply these refinements: {refine}.")
     parts.append("Write exactly {number} brand bios in {language}.")
-    parts.append("Each bio should embody the brand’s essence and be suitable for public profiles and social platforms.")
-    parts.append("Follow these output format instructions: {format_instructions}. Output should be an array of strings with no extra commentary.")
+    parts.append(
+        "Each bio should embody the brand’s essence and be suitable for public profiles and social platforms."
+    )
+    parts.append(
+        "Follow these output format instructions: {format_instructions}. "
+        "Output should be an array of strings with no extra commentary."
+    )
 
     template_text = "\n".join(parts)
 
@@ -50,4 +65,9 @@ def build_bio_template(inputs: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     if include_refine:
         variables["refine"] = refine_text
 
-    return template_text, variables
+    prompt = PromptTemplate(
+        template=template_text,
+        input_variables=list(variables.keys()),
+    )
+
+    return prompt.format(**variables)
