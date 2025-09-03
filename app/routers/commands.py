@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends
 
 from app.middleware.auth import get_api_key
-from app.services.logging import request_logger
 from app.models.commands import (
     WritingRequest,
     EditLengthRequest,
@@ -34,38 +33,12 @@ def _handle_request(inputs: BaseRequest, command: str):
 
 @router.post("/writing", response_model=CommandResponse)
 def writing(inputs: WritingRequest):
-    # Use context manager for automatic request logging
-    with request_logger.log_request(
-        endpoint="/api/v1/commands/writing", method="POST", user_id="api_user"
-    ) as request_id:
-        # Add input data
-        request_logger.add_input_data(request_id, inputs.model_dump())
-
-        # Execute command
-        result = _handle_request(inputs, "writing")
-
-        # Add output data
-        request_logger.add_output_data(request_id, {"status": "completed", "result": result})
-
-        return result
+    return _handle_request(inputs, "writing")
 
 
 @router.post("/edit_length", response_model=CommandResponse)
 def edit_length(inputs: EditLengthRequest):
-    # Use context manager for automatic request logging
-    with request_logger.log_request(
-        endpoint="/api/v1/commands/edit_length", method="POST", user_id="api_user"
-    ) as request_id:
-        # Add input data
-        request_logger.add_input_data(request_id, inputs.model_dump())
-
-        # Execute command
-        result = _handle_request(inputs, "edit_length")
-
-        # Add output data
-        request_logger.add_output_data(request_id, {"status": "completed", "result": result})
-
-        return result
+    return _handle_request(inputs, "edit_length")
 
 
 @router.post("/adjust_tone", response_model=CommandResponse)

@@ -1,115 +1,63 @@
 from typing import Any, Dict, Optional
 from langchain.prompts import PromptTemplate
 from langchain.output_parsers import StructuredOutputParser
-from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage
 
 from app.models.common import SuccessResponse
-from app.prompts.command_prompts import Prompts, RESPONSE_SCHEMAS
+from app.prompts.command_prompts import get_output_parser, build_command_template
 from config import Config
 from app.services.llm import LLMClient
 from app.services.logging import log_ai_call
-
 from app.utils.billing import TokenTracker, UsageExtractor
 
-
 class ExecuteCommand:
-    """
-    Central class orchestrating LLM interactions for various text commands.
-    Each method corresponds to one endpoint and returns a dict with `output` list.
-    Billing info is collected via TokenTracker.
-    """
-
     def __init__(self, tracker: TokenTracker = None, llm_client: LLMClient = None):
         self.chat_model: Optional[BaseChatModel] = None
         self.tracker: TokenTracker = tracker or TokenTracker()
         self.llm_client: LLMClient = llm_client or LLMClient(Config())
 
-    COMMANDS = {
-        "writing": {"needs_type": True},
-        "edit_length": {"needs_type": True},
-        "adjust_tone": {"needs_type": True},
-        "reshape": {"needs_type": True},
-        "point_of_view": {"needs_type": True},
-        "vocab_level": {"needs_type": True},
-        "fix_grammar": {"needs_type": False},
-        "summarize": {"needs_type": True},
-        "hashtags": {"needs_type": False},
-        "emojis": {"needs_type": False},
-        "cta": {"needs_type": True},
-        "content_addons": {"needs_type": True},
-        "hooks": {"needs_type": True},
-        "translate": {"needs_type": False, "extra_vars": ["target_language"]},
-        "user_defined_command": {"needs_type": False, "extra_vars": ["command"]},
-    }
-
-    COMMON_VARS = [
-        "text",
-        "number",
-        "refine",
-        "post_length",
-        "post_emojis",
-        "post_hashtags",
-        "post_language",
-        "post_platform",
-        "format_instructions",
-    ]
-
-    def _build_prompt(self, key: str, input_type: str | None) -> PromptTemplate:
-        template_data = Prompts.get_prompt(key)
-        template = template_data[input_type] if input_type else template_data
-        extra_vars = self.COMMANDS[key].get("extra_vars", [])
-        return PromptTemplate(input_variables=(self.COMMON_VARS + extra_vars), template=template)
-
-    @classmethod
-    def _safe_parse_response(cls, raw: BaseMessage, parser: StructuredOutputParser) -> list:
-        """
-        Try to parse the raw LLM response safely.
-        Falls back to stripping markdown/code block noise or using raw text if needed.
-        """
+    def _safe_parse_response(self, raw, parser: StructuredOutputParser) -> list:
         try:
-            parsed = parser.parse(raw.text())["output"]
-        except OutputParserException:
-            parsed = raw
-
+            parsed = parser.parse(raw.content)["output"]
+        except Exception:
+            parsed = raw.content
         return parsed if isinstance(parsed, list) else [parsed]
 
-    def _call_llm(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
-        parser = StructuredOutputParser.from_response_schemas(RESPONSE_SCHEMAS)
-        format_instructions = parser.get_format_instructions()
-        cmd_cfg = self.COMMANDS[key]
-        input_type = input_data.get("type") if cmd_cfg["needs_type"] else None
-        prompt = self._build_prompt(key, input_type)
-
+    def _call_llm(self, category: str, input_data: Dict[str, Any]) -> SuccessResponse:
+        template_text, prompt_vars = build_command_template(category, input_data)
+        prompt = PromptTemplate.from_template(template_text)
         chain = prompt | self.chat_model
-        response = chain.invoke({**input_data, "format_instructions": format_instructions})
+        response = chain.invoke(prompt_vars)
+
+        parser = get_output_parser()
         parsed = self._safe_parse_response(response, parser)
 
         usage = UsageExtractor.extract(response)
-
-        log_ai_call(
-            model=str(input_data.get("ai_model", "unknown")),
-            prompt=prompt,
-            response=response.content,
-            input_tokens=usage.input_tokens,
-            output_tokens=usage.output_tokens,
-            cost=usage.total_cost,
-            **{**input_data, "format_instructions": format_instructions},
-        )
-
         self.tracker.update(
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
             total_tokens=usage.total_tokens,
             total_cost=usage.total_cost,
         )
-        meta = {
-            "input_text": input_data.get("text"),
-            "billing_info": self.tracker.billing_info,
-        }
+
+        try:
+            rendered_prompt = prompt.format(**prompt_vars)
+        except Exception:
+            rendered_prompt = template_text
+
+        log_ai_call(
+            model=str(input_data.get("ai_model", "unknown")),
+            prompt=rendered_prompt,
+            response=response.content,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cost=usage.total_cost,
+            **input_data,
+        )
+
+        meta = {"input_text": input_data.get("text"), "billing_info": self.tracker.billing_info}
         return SuccessResponse(data=parsed, meta=meta)
 
-    def execute_command(self, key: str, input_data: Dict[str, Any]) -> SuccessResponse:
+    def execute_command(self, category: str, input_data: Dict[str, Any]) -> SuccessResponse:
         self.chat_model = self.llm_client.get_llm(input_data.get("ai_model"))
-        return self._call_llm(key, input_data)
+        return self._call_llm(category, input_data)
