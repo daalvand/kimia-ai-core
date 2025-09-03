@@ -81,7 +81,7 @@ class IdeaGenerator:
             response=getattr(response, "content", "") or "",
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            cost=usage.total_cost
+            cost=usage.total_cost,
         )
 
         answer = (getattr(response, "content", "") or "").strip()

@@ -44,7 +44,7 @@ class ExecuteCommand:
             response=response.content,
             input_tokens=usage.input_tokens,
             output_tokens=usage.output_tokens,
-            cost=usage.total_cost
+            cost=usage.total_cost,
         )
 
         meta = {"input_text": input_data.get("text"), "billing_info": self.tracker.billing_info}
