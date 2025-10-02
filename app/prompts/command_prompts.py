@@ -1,7 +1,7 @@
 from typing import Any, Dict, Tuple, List, Optional
 from langchain.output_parsers import ResponseSchema, StructuredOutputParser
 
-RESPONSE_SCHEMAS = [ResponseSchema(name="output", description="List of output texts", type="array")]
+RESPONSE_SCHEMAS = [ResponseSchema(name="output", description="Array of strings - each string should be a complete post/content piece", type="array")]
 
 
 def get_output_parser() -> StructuredOutputParser:
@@ -125,7 +125,10 @@ def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, 
 
     is_element = _is_element_generation(category)
 
-    prefix: List[str] = ["Output Format Instructions: {format_instructions}, with no extra commentary."]
+    prefix: List[str] = [
+        "Output Format Instructions: {format_instructions}, with no extra commentary.",
+        "IMPORTANT: Return only an array of strings. Each string should be a complete post/content piece. Do not wrap strings in objects or add any extra fields like 'text', 'post', or 'content'."
+    ]
     refine = _txt(inputs.get("refine"))
     if refine:
         prefix.append("You should consider the following refinements: `{refine}`.")
@@ -155,9 +158,9 @@ def build_command_template(category: str, inputs: Dict[str, Any]) -> Tuple[str, 
 
     action = _action_line(category, t)
     header = (
-        "Generate exactly {number} distinct variations of complete posts."
+        "Generate exactly {number} distinct variations of complete posts. Return each variation as a plain string in the output array - do not wrap in objects or add extra fields."
         if not is_element
-        else "Generate exactly {number} distinct variations. Return each variation as a separate item in the array, not individual elements."
+        else "Generate exactly {number} distinct variations. Return each variation as a plain string in the output array - do not wrap in objects or add extra fields."
     )
     template_text = "\n".join(prefix + [action, header])
 
